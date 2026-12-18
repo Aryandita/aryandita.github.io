@@ -1,0 +1,9 @@
+# Local-only AI agent skills (do not deploy to GitHub / GitHub Pages)
+.agents/
+.agent/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

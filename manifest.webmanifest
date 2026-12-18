@@ -1,0 +1,16 @@
+{
+  "name": "I Gede Aryandita Praftian — Hospitality Portfolio",
+  "short_name": "aryandita.cv",
+  "description": "Personal portfolio of I Gede Aryandita Praftian from Badung, Bali — Hospitality Front Office trainee, plus personal writing and creative hobbies.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f2ea",
+  "theme_color": "#a84b31",
+  "icons": [
+    {
+      "src": "./assets/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}

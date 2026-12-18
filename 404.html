@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 · Page Not Found | aryandita.cv</title>
+  <meta name="robots" content="noindex">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('aryandita-theme-v2');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .not-found-main {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 2rem var(--gutter);
+    }
+    .not-found-card {
+      max-width: 560px;
+      width: 100%;
+      padding: clamp(2rem, 5vw, 3.2rem);
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-card);
+      text-align: left;
+    }
+    .not-found-code {
+      margin: 0 0 0.75rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+    }
+    .not-found-title {
+      margin: 0 0 0.9rem;
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+      font-weight: 500;
+      line-height: 1.08;
+    }
+    .not-found-copy {
+      margin: 0 0 1.75rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="not-found-main">
+    <section class="not-found-card" aria-labelledby="nf-title">
+      <p class="not-found-code">404 · Route Not Found</p>
+      <h1 id="nf-title" class="not-found-title">
+        Off the <em class="serif-italic">path.</em>
+      </h1>
+      <p class="not-found-copy">
+        The page you requested does not exist on aryandita.cv. Return to the main portfolio to read about my Front Office hospitality experience and personal hobbies.
+      </p>
+      <a href="/" class="btn btn-solid">
+        <span>Back to aryandita.cv</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>
