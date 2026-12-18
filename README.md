@@ -23,8 +23,9 @@ Dibangun dengan pendekatan **Daylight Bali Editorial** yang hangat, ringan, manu
 ├── CNAME                 # Binding domain kustom GitHub Pages (aryandita.cv)
 ├── .gitignore            # Mengabaikan .agents/ (skill lokal) & file sementara
 ├── assets/
-│   ├── spotlight-portrait.png        # Potret formal Front Office transparan (Hero Spotlight & Modal CV)
-│   ├── bali-hospitality-detail.png   # Foto editorial meja resepsionis pagi Bali
+│   ├── spotlight-portrait.png            # Potret formal Front Office transparan (Hero Spotlight & Modal CV)
+│   ├── CV-I-Gede-Aryandita-Praftian.pdf  # CV Front Office Bahasa Inggris siap unduh 1-klik
+│   ├── bali-hospitality-detail.png       # Foto editorial meja resepsionis pagi Bali
 │   ├── project-pasraman.png          # Cover hobi Pasraman Aksara Bali
 │   ├── project-sitwithme.png         # Cover hobi Sit With Me Desktop Companion
 │   ├── project-sitwithme-chars.png   # Pratinjau karakter Nara & Raka

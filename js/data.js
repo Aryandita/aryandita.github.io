@@ -30,7 +30,7 @@ export const PORTFOLIO_DATA = {
     assets: {
       avatar: './assets/spotlight-portrait.png',
       hospitalityDetail: './assets/bali-hospitality-detail.png',
-      cvPdf: '',
+      cvPdf: './assets/CV-I-Gede-Aryandita-Praftian.pdf',
       ogImage: './assets/og-image.png',
     },
   },

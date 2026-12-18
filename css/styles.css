@@ -1826,7 +1826,7 @@ html:not(.has-gsap-parallax) .detail-frame:hover .detail-img {
   }
 
   .cv-modal .cv-topbar-actions .btn-sm {
-    flex: 1 1 0;
+    flex: 1 1 130px;
     justify-content: center;
     text-align: center;
   }
@@ -2379,14 +2379,15 @@ html[data-motion="off"] {
 @media print {
   @page {
     size: A4;
-    margin: 14mm 15mm;
+    margin: 11mm 14mm;
   }
 
+  html,
   body {
     background: #ffffff !important;
     color: #111111 !important;
-    font-size: 10.5pt;
-    line-height: 1.45;
+    font-size: 9.8pt;
+    line-height: 1.38;
   }
 
   .site-header,
@@ -2407,13 +2408,13 @@ html[data-motion="off"] {
   .print-resume .cv-sheet {
     border: 0;
     padding: 0;
-    background: #ffffff;
-    gap: 0.85rem;
+    background: #ffffff !important;
+    gap: 0.62rem;
   }
 
   .print-resume .cv-header {
     border-bottom: 1.5pt solid #111111;
-    padding-bottom: 0.55rem;
+    padding-bottom: 0.48rem;
   }
 
   .print-resume .cv-avatar {
@@ -2421,9 +2422,22 @@ html[data-motion="off"] {
     background: #f3eee6 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    width: 62px;
-    height: 78px;
+    width: 60px;
+    height: 75px;
     object-position: center 8%;
+  }
+
+  .print-resume .cv-name {
+    font-size: 18pt;
+  }
+
+  .print-resume .cv-headline {
+    font-size: 10pt;
+    margin-bottom: 0.25rem;
+  }
+
+  .print-resume .cv-contact-line {
+    font-size: 8.6pt;
   }
 
   .print-resume .cv-name,
@@ -2441,6 +2455,26 @@ html[data-motion="off"] {
   .print-resume .cv-section-title {
     border-bottom: 0.75pt solid #bbbbbb;
     padding-bottom: 2pt;
-    margin-bottom: 5pt;
+    margin-bottom: 4pt;
+    font-size: 7.8pt;
+  }
+
+  .print-resume .cv-list {
+    gap: 0.48rem;
+  }
+
+  .print-resume .cv-columns {
+    gap: 1rem;
+  }
+
+  .print-resume .cv-bullets {
+    gap: 0.2rem;
+    font-size: 9pt;
+  }
+
+  .print-resume .cv-summary,
+  .print-resume .cv-item-desc {
+    font-size: 9.2pt;
+    line-height: 1.38;
   }
 }

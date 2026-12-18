@@ -988,7 +988,7 @@ class PortfolioApp {
       .join('');
 
     const avatarHtml = avatarSrc
-      ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(meta.name)}" class="cv-avatar" loading="lazy">`
+      ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(meta.name)}" class="cv-avatar" decoding="async">`
       : '';
 
     const sheetInnerHtml = `
