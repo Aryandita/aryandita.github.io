@@ -27,6 +27,7 @@ $mimeTypes = @{
     '.gif'         = 'image/gif'
     '.ico'         = 'image/x-icon'
     '.pdf'         = 'application/pdf'
+    '.mp3'         = 'audio/mpeg'
     '.ttf'         = 'font/ttf'
     '.woff2'       = 'font/woff2'
 }

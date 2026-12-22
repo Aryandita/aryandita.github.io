@@ -36,7 +36,6 @@ function playRindikNote(freq) {
 
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, now);
-
     harmonic.type = 'triangle';
     harmonic.frequency.setValueAtTime(freq * 2.0, now);
 
@@ -45,7 +44,7 @@ function playRindikNote(freq) {
     gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.72);
 
     harmGain.gain.setValueAtTime(0.001, now);
-    harmGain.gain.exponentialRampToValueAtTime(0.035, now + 0.01);
+    harmGain.gain.exponentialRampToValueAtTime(0.032, now + 0.01);
     harmGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.3);
 
     osc.connect(gain);
@@ -60,96 +59,6 @@ function playRindikNote(freq) {
   } catch {
     // Audio playback safely ignored if blocked
   }
-}
-
-function buildCoverMockupHtml(variant) {
-  if (variant === 'trilogy') {
-    return `
-      <div class="cover-mockup" aria-hidden="true">
-        <div class="mock-spines">
-          <div class="mock-book">
-            <span class="mock-book-vol">VOL I · 128P</span>
-            <span class="mock-book-name">Qioulet Disaster</span>
-          </div>
-          <div class="mock-book">
-            <span class="mock-book-vol">VOL II · 84P</span>
-            <span class="mock-book-name">Eclipse Magic</span>
-          </div>
-          <div class="mock-book">
-            <span class="mock-book-vol">VOL III · 85P</span>
-            <span class="mock-book-name">Fractured Horizon</span>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  if (variant === 'journey') {
-    return `
-      <div class="cover-mockup" aria-hidden="true">
-        <div class="mock-folio-list">
-          <div class="mock-folio-row"><strong>Agni's Journey</strong><span>Desa Adhill</span></div>
-          <div class="mock-folio-row"><strong>Lisa's Journey</strong><span>Mystery</span></div>
-          <div class="mock-folio-row"><strong>Aku dan Pilihan Terbaikku</strong><span>Anthology</span></div>
-        </div>
-      </div>
-    `;
-  }
-
-  if (variant === 'aksara') {
-    return `
-      <div class="cover-mockup" aria-hidden="true">
-        <div class="mock-aksara-row">
-          <span class="mock-aksara-tile">ᬳ</span>
-          <span class="mock-aksara-tile">ᬦ</span>
-          <span class="mock-aksara-tile">ᬘ</span>
-          <span class="mock-aksara-tile">ᬭ</span>
-        </div>
-        <span class="mock-aksara-caption">PASRAMAN AKSARA BALI · RINDIK HOBBY</span>
-      </div>
-    `;
-  }
-
-  if (variant === 'companion') {
-    return `
-      <div class="cover-mockup" aria-hidden="true">
-        <div class="mock-terminal">
-          <span class="accent">Sit With Me</span>
-          <span>Nara &amp; Raka · Cozy Desktop Companion</span>
-          <span>Focus Timer &amp; Café Booth Themes</span>
-        </div>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="cover-mockup" aria-hidden="true">
-      <div class="mock-terminal">
-        <span class="accent">Community &amp; Server Hobbies</span>
-        <span>Naura Hoshino V2 · Discord Bot Hobby</span>
-        <span>Vermilion SMP · Community World</span>
-      </div>
-    </div>
-  `;
-}
-
-function renderHobbyCover(item) {
-  const mockup = buildCoverMockupHtml(item.coverVariant);
-  if (!item.coverImage) {
-    return mockup;
-  }
-
-  return `
-    <img
-      src="${escapeHtml(item.coverImage)}"
-      alt="${escapeHtml(item.title)}"
-      class="hobby-cover-img"
-      loading="lazy"
-      decoding="async"
-      onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false;"
-    >
-    <div hidden style="height:100%">${mockup}</div>
-  `;
 }
 
 function bindTablistKeyboard(container, selector) {
@@ -175,10 +84,9 @@ function bindTablistKeyboard(container, selector) {
 class PortfolioApp {
   constructor() {
     this.i18n = new I18nManager();
-    this.activeFilter = 'all';
-    this.activeGreetingLang = 'bali';
-    this.lastGreetingSlot = null;
-    this.activeHobbyId = null;
+    this.activeHobbyId = 'sitwithme';
+    this.demoIndexMap = { sitwithme: 0, pasraman: 0 };
+    this.omAudio = null;
     this.lastFocusedTrigger = null;
     this.animations = null;
     this.toastTimer = null;
@@ -188,35 +96,27 @@ class PortfolioApp {
   }
 
   async start() {
+    this.initIntroCurtain();
     this.bindMetaLinks();
     this.bindMotionToggle();
     this.bindThemeToggle();
     this.bindLanguageToggle();
-    this.bindHobbyFilters();
-    this.bindModalEvents();
+    this.bindDeskAudio();
     this.bindCvModal();
-    this.bindContactActions();
+    this.bindLightboxModal();
+    this.bindCopyButtons();
     this.bindMobileMenu();
     this.startClock();
 
     this.i18n.applyDomBindings();
     this.updateLangIndicators();
     this.updateMotionIndicator();
-    this.renderAllDynamicSections();
-
-    this.i18n.onBeforeChange(() => {
-      if (this.animations) this.animations.beforeLangChange();
-    });
+    this.renderAll();
 
     this.i18n.onChange(() => {
       this.updateLangIndicators();
       this.updateMotionIndicator();
-      this.renderAllDynamicSections();
-      if (this.activeHobbyId) {
-        const current = PORTFOLIO_DATA.hobbies.find((h) => h.id === this.activeHobbyId);
-        if (current) this.populateModal(current);
-      }
-      this.renderCvContent();
+      this.renderAll();
       if (this.animations) this.animations.afterLangChange();
     });
 
@@ -226,101 +126,91 @@ class PortfolioApp {
     if (backToTop) {
       backToTop.addEventListener('click', () => this.animations.scrollToTarget(0));
     }
+
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href');
+        if (!href || href === '#') return;
+        const target = href === '#top' ? 0 : document.querySelector(href);
+        if (target === null) return;
+        e.preventDefault();
+        if (this.animations) {
+          this.animations.scrollToTarget(target);
+        } else if (target === 0) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
   }
 
   bindMetaLinks() {
     const { meta } = PORTFOLIO_DATA;
-    const socialGithub = document.getElementById('social-github');
-    const socialLinkedin = document.getElementById('social-linkedin');
-    const cvLinkedin = document.getElementById('cv-linkedin-link');
-    const cvDownload = document.getElementById('cv-download-link');
-    const mailtoLink = document.getElementById('mailto-link');
-    const emailText = document.getElementById('contact-email-text');
-    const footerYear = document.getElementById('footer-year');
+    const setHref = (id, url) => {
+      const el = document.getElementById(id);
+      if (el && url) el.href = url;
+    };
+    setHref('hero-linkedin', meta.links.linkedin);
+    setHref('social-linkedin', meta.links.linkedin);
+    setHref('cv-linkedin-link', meta.links.linkedin);
+    setHref('social-github', meta.links.github);
+    setHref('footer-email-link', `mailto:${meta.email}`);
+    setHref('hero-cv-download', meta.assets.cvPdf);
+    setHref('cv-download-link', meta.assets.cvPdf);
 
-    if (socialGithub) socialGithub.href = meta.links.github;
-    if (socialLinkedin) socialLinkedin.href = meta.links.linkedin;
-    if (cvLinkedin) cvLinkedin.href = meta.links.linkedin;
-    if (mailtoLink) mailtoLink.href = `mailto:${meta.email}`;
-    if (emailText) emailText.textContent = meta.email;
-    if (footerYear) footerYear.textContent = String(new Date().getFullYear());
-
-    if (cvDownload && meta.assets && meta.assets.cvPdf) {
-      cvDownload.href = meta.assets.cvPdf;
-      cvDownload.removeAttribute('hidden');
-    }
-
-    const portraitImg = document.getElementById('hero-portrait-img');
-    if (portraitImg && meta.assets && meta.assets.avatar) {
-      portraitImg.src = meta.assets.avatar;
-    }
-
-    const detailImg = document.getElementById('philosophy-photo');
-    if (detailImg && meta.assets && meta.assets.hospitalityDetail) {
-      detailImg.src = meta.assets.hospitalityDetail;
-    }
+    const footerEmail = document.getElementById('footer-email-link');
+    if (footerEmail) footerEmail.textContent = meta.email;
   }
 
   bindMotionToggle() {
     const btn = document.getElementById('motion-toggle');
     if (!btn) return;
-
     btn.addEventListener('click', () => {
       const idx = MOTION_ORDER.indexOf(this.motionMode);
-      const next = MOTION_ORDER[(idx + 1) % MOTION_ORDER.length];
-      this.motionMode = next;
-      document.documentElement.dataset.motion = next;
-
+      this.motionMode = MOTION_ORDER[(idx + 1) % MOTION_ORDER.length];
+      document.documentElement.dataset.motion = this.motionMode;
       try {
-        window.localStorage.setItem(MOTION_STORAGE_KEY, next);
+        window.localStorage.setItem(MOTION_STORAGE_KEY, this.motionMode);
       } catch {
-        // Ignore storage failure
+        // Ignore storage errors
       }
-
       this.updateMotionIndicator();
-      if (this.animations) {
-        this.animations.setMotionMode(next);
-      }
-      const modeLabel = this.i18n.t(`controls.motionModes.${next}`);
-      this.showToast(`${this.i18n.t('controls.motionToast')}${modeLabel}`);
+      if (this.animations) this.animations.setMotionMode(this.motionMode);
+      this.showToast(`${this.i18n.t('controls.motionToast')}${this.i18n.t(`controls.motionModes.${this.motionMode}`)}`);
     });
   }
 
   updateMotionIndicator() {
-    const labelEl = document.getElementById('motion-label');
-    if (labelEl) {
-      labelEl.textContent = this.i18n.t(`controls.motionModes.${this.motionMode}`);
+    const label = document.getElementById('motion-label');
+    if (label) {
+      label.textContent = this.i18n.t(`controls.motionModes.${this.motionMode}`);
     }
   }
 
   bindThemeToggle() {
     const btn = document.getElementById('theme-toggle');
     if (!btn) return;
-
-    const syncButton = () => {
-      btn.setAttribute('aria-pressed', this.theme === 'dark' ? 'true' : 'false');
-    };
-    syncButton();
-
+    btn.setAttribute('aria-pressed', this.theme === 'dark' ? 'true' : 'false');
     btn.addEventListener('click', () => {
-      this.theme = this.theme === 'light' ? 'dark' : 'light';
-      document.documentElement.dataset.theme = this.theme;
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, this.theme);
-      } catch {
-        // Ignore storage failure
-      }
-      syncButton();
+      const next = this.theme === 'dark' ? 'light' : 'dark';
+      runViewTransition(() => {
+        this.theme = next;
+        document.documentElement.dataset.theme = next;
+        btn.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+        try {
+          window.localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch {
+          // Ignore storage errors
+        }
+      });
     });
   }
 
   bindLanguageToggle() {
     const btn = document.getElementById('lang-toggle');
     if (!btn) return;
-
-    btn.addEventListener('click', () => {
-      this.i18n.toggle();
-    });
+    btn.addEventListener('click', () => this.i18n.toggle());
   }
 
   updateLangIndicators() {
@@ -330,571 +220,476 @@ class PortfolioApp {
     });
   }
 
-  renderAllDynamicSections() {
-    const { meta } = PORTFOLIO_DATA;
-    const locEl = document.getElementById('presence-location');
-    const availEl = document.getElementById('presence-availability');
-    if (locEl) locEl.textContent = this.i18n.pick(meta.location);
-    if (availEl) availEl.textContent = this.i18n.pick(meta.availability);
-
-    this.renderTrilingualGreeting();
-    this.renderPillars();
+  renderAll() {
+    this.renderRegSlip();
+    this.renderAbout();
     this.renderExperience();
+    this.renderSkills();
+    this.renderHighlights();
     this.renderEducation();
-    this.renderStrengths();
+    this.renderGallery();
     this.renderHobbies();
     this.renderCvContent();
   }
 
-  getBaliTimeInfo() {
-    let hour = 9;
-    let timeText = '09:00 WITA';
-    try {
-      const now = new Date();
-      const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: PORTFOLIO_DATA.meta.timezone,
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }).formatToParts(now);
-      const hPart = parts.find((p) => p.type === 'hour')?.value || '09';
-      const mPart = parts.find((p) => p.type === 'minute')?.value || '00';
-      hour = Number(hPart) % 24;
-      timeText = `${hPart}:${mPart} WITA`;
-    } catch {
-      // Safe fallback to morning shift
-    }
-
-    let slot = 'evening';
-    if (hour >= 5 && hour < 11) slot = 'morning';
-    else if (hour >= 11 && hour < 15) slot = 'midday';
-    else if (hour >= 15 && hour < 18) slot = 'afternoon';
-
-    return { slot, timeText };
-  }
-
-  renderTrilingualGreeting() {
-    const card = document.getElementById('trilingual-greeting');
-    const data = PORTFOLIO_DATA.trilingualGreeting;
-    if (!card || !data) return;
-
-    const { slot, timeText } = this.getBaliTimeInfo();
-    this.lastGreetingSlot = slot;
-    const shiftData = data.shifts[slot] || data.shifts.morning;
-    const activeLang = data.tabs.some((t) => t.id === this.activeGreetingLang) ? this.activeGreetingLang : 'bali';
-    const entry = shiftData[activeLang] || shiftData.bali;
-    const shiftLabel = this.i18n.pick(shiftData.shiftLabel);
-
-    const tabsHtml = data.tabs
-      .map((tab) => {
-        const isActive = tab.id === activeLang;
-        return `
-          <button
-            type="button"
-            role="tab"
-            class="greeting-tab ${isActive ? 'is-active' : ''}"
-            data-greeting-tab="${escapeHtml(tab.id)}"
-            aria-selected="${isActive ? 'true' : 'false'}"
-            tabindex="${isActive ? '0' : '-1'}"
-          >
-            ${escapeHtml(tab.label)}
-          </button>
-        `;
-      })
-      .join('');
-
-    const scriptHtml = entry.script
-      ? `<div class="greeting-script" lang="ban">${escapeHtml(entry.script)}</div>`
-      : '';
-
-    card.innerHTML = `
-      <div class="greeting-header">
-        <p class="greeting-eyebrow">${escapeHtml(this.i18n.pick(data.eyebrow))}</p>
-        <span class="greeting-shift-pill tabular-nums">
-          <span class="greeting-shift-dot" aria-hidden="true"></span>
-          <span>${escapeHtml(shiftLabel)} · ${escapeHtml(timeText)}</span>
-        </span>
-      </div>
-      <div class="greeting-tabs" role="tablist" aria-label="${escapeHtml(this.i18n.pick(data.eyebrow))}">
-        ${tabsHtml}
-      </div>
-      <div class="greeting-panel" role="tabpanel">
-        ${scriptHtml}
-        <p class="greeting-salutation">${escapeHtml(entry.salutation)}</p>
-        <p class="greeting-message">${escapeHtml(entry.message)}</p>
-        <p class="greeting-context">${escapeHtml(this.i18n.pick(entry.context))}</p>
-      </div>
-    `;
-
-    const tablist = card.querySelector('.greeting-tabs');
-    bindTablistKeyboard(tablist, '.greeting-tab');
-
-    card.querySelectorAll('.greeting-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextLang = btn.getAttribute('data-greeting-tab');
-        if (!nextLang || nextLang === this.activeGreetingLang) return;
-        this.activeGreetingLang = nextLang;
-        this.renderTrilingualGreeting();
-        const refreshedBtn = document.querySelector(`[data-greeting-tab="${nextLang}"]`);
-        if (refreshedBtn) refreshedBtn.focus();
-      });
-    });
-
-    if (this.animations) {
-      this.animations.bindDynamicInteractions(card);
-    }
-  }
-
-  renderPillars() {
-    const list = document.getElementById('pillars-list');
+  renderRegSlip() {
+    const list = document.getElementById('reg-slip-rows');
     if (!list) return;
-
-    list.innerHTML = PORTFOLIO_DATA.philosophyPillars
+    const rows = this.i18n.t('regSlip.rows') || [];
+    list.innerHTML = rows
       .map(
-        (p) => `
-        <article class="pillar-card">
-          <span class="pillar-index">${escapeHtml(p.index)}</span>
-          <h3 class="pillar-title">${escapeHtml(this.i18n.pick(p.title))}</h3>
-          <p class="pillar-body">${escapeHtml(this.i18n.pick(p.body))}</p>
-        </article>
+        (r) => `
+        <div class="reg-row">
+          <dt>${escapeHtml(r.label)}</dt>
+          <dd>${escapeHtml(r.value)}</dd>
+        </div>
       `
       )
       .join('');
   }
 
   renderExperience() {
-    const list = document.getElementById('experience-list');
-    if (!list) return;
+    const stack = document.getElementById('experience-stack');
+    if (!stack) return;
 
-    list.innerHTML = PORTFOLIO_DATA.experience
+    stack.innerHTML = PORTFOLIO_DATA.experience
       .map((entry) => {
-        const tags = (this.i18n.pick(entry.highlights) || [])
-          .map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`)
+        const bullets = (this.i18n.pick(entry.responsibilities) || [])
+          .map((item) => `<li>${escapeHtml(item)}</li>`)
           .join('');
         return `
-          <li class="ledger-item">
-            <div class="ledger-top">
-              <h4 class="ledger-role">${escapeHtml(this.i18n.pick(entry.role))}</h4>
-              <span class="ledger-period tabular-nums">${escapeHtml(this.i18n.pick(entry.period))}</span>
+        <article class="folio ${escapeHtml(entry.tone || '')}">
+          <span class="folio-tab">${escapeHtml(this.i18n.pick(entry.tab))}</span>
+          <div class="folio-sheet">
+            <div class="folio-top">
+              <h3 class="folio-role">${escapeHtml(this.i18n.pick(entry.role))}</h3>
+              <span class="folio-period tabular-nums">${escapeHtml(this.i18n.pick(entry.period))}</span>
             </div>
-            <p class="ledger-org">${escapeHtml(entry.org)}</p>
-            <p class="ledger-summary">${escapeHtml(this.i18n.pick(entry.summary))}</p>
-            <div class="tag-row">${tags}</div>
-          </li>
-        `;
+            <p class="folio-org">${escapeHtml(entry.org)}</p>
+            <p class="folio-desc">${escapeHtml(this.i18n.pick(entry.summary))}</p>
+            ${bullets ? `<ul class="folio-bullets">${bullets}</ul>` : ''}
+          </div>
+        </article>
+      `;
       })
       .join('');
   }
 
-  renderEducation() {
-    const list = document.getElementById('education-list');
-    if (!list) return;
+  renderSkills() {
+    const host = document.getElementById('skills-folio');
+    if (!host) return;
 
-    list.innerHTML = PORTFOLIO_DATA.education
+    const capCols = PORTFOLIO_DATA.capabilities
       .map(
-        (ed) => `
-        <li class="ledger-item">
-          <div class="ledger-top">
-            <h4 class="ledger-role">${escapeHtml(this.i18n.pick(ed.program))}</h4>
-            <span class="ledger-period tabular-nums">${escapeHtml(ed.period)}</span>
-          </div>
-          <p class="ledger-org">${escapeHtml(ed.institution)}</p>
-          <p class="ledger-summary">${escapeHtml(this.i18n.pick(ed.detail))}</p>
-        </li>
+        (grp) => `
+        <div>
+          <h4>${escapeHtml(this.i18n.pick(grp.title))}</h4>
+          <ul>${(this.i18n.pick(grp.items) || []).map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+        </div>
+      `
+      )
+      .join('');
+
+    host.innerHTML = `
+      <article class="folio linen">
+        <span class="folio-tab">${escapeHtml(this.i18n.t('skills.tab'))}</span>
+        <div class="folio-sheet">
+          <div class="cap-cols">${capCols}</div>
+        </div>
+      </article>
+    `;
+  }
+
+  renderHighlights() {
+    const grid = document.getElementById('highlights-grid');
+    if (!grid) return;
+
+    grid.innerHTML = (PORTFOLIO_DATA.highlights || [])
+      .map(
+        (item) => `
+        <article class="highlight-card tone-${escapeHtml(item.tone || 'linen')}">
+          <span class="highlight-tag">${escapeHtml(this.i18n.pick(item.tag))}</span>
+          <h3 class="highlight-title">${escapeHtml(this.i18n.pick(item.title))}</h3>
+          <p class="highlight-desc">${escapeHtml(this.i18n.pick(item.desc))}</p>
+        </article>
       `
       )
       .join('');
   }
 
-  renderStrengths() {
-    const grid = document.getElementById('strengths-grid');
+  renderEducation() {
+    const host = document.getElementById('education-folio');
+    if (!host) return;
+
+    const eduRows = PORTFOLIO_DATA.education
+      .map(
+        (ed) => `
+        <div class="edu-row">
+          <strong>${escapeHtml(this.i18n.pick(ed.program))}</strong>
+          <span class="tabular-nums">${escapeHtml(ed.institution)} · ${escapeHtml(this.i18n.pick(ed.period))}</span>
+        </div>
+      `
+      )
+      .join('');
+
+    const credRows = (PORTFOLIO_DATA.credentials || [])
+      .map(
+        (cr) => `
+        <div class="edu-row">
+          <strong>${escapeHtml(this.i18n.pick(cr.title))}</strong>
+          <span class="tabular-nums">${escapeHtml(cr.org)} · ${escapeHtml(this.i18n.pick(cr.period))}</span>
+        </div>
+      `
+      )
+      .join('');
+
+    host.innerHTML = `
+      <article class="folio sand">
+        <span class="folio-tab">${escapeHtml(this.i18n.t('education.tab'))}</span>
+        <div class="folio-sheet edu-cred-grid">
+          <div>
+            <h3 class="mini-label">${escapeHtml(this.i18n.t('education.eduCol'))}</h3>
+            ${eduRows}
+          </div>
+          <div>
+            <h3 class="mini-label">${escapeHtml(this.i18n.t('education.credCol'))}</h3>
+            ${credRows}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  renderGallery() {
+    const grid = document.getElementById('gallery-grid');
     if (!grid) return;
 
-    grid.innerHTML = PORTFOLIO_DATA.strengths
-      .map((group) => {
-        const items = group.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
-        return `
-          <article class="strength-card">
-            <span class="strength-index">${escapeHtml(group.index)}</span>
-            <h3 class="strength-title">${escapeHtml(this.i18n.pick(group.title))}</h3>
-            <p class="strength-desc">${escapeHtml(this.i18n.pick(group.description))}</p>
-            <ul class="strength-list">${items}</ul>
-          </article>
-        `;
-      })
+    const items = PORTFOLIO_DATA.snapshots || [];
+    grid.innerHTML = items
+      .map(
+        (item) => `
+        <figure class="snapshot-card tone-${escapeHtml(item.tone || 'sand')}">
+          <div class="snapshot-stage">
+            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(this.i18n.pick(item.alt))}" loading="lazy" decoding="async">
+          </div>
+          <figcaption class="snapshot-meta">
+            <span class="snapshot-tag">${escapeHtml(this.i18n.pick(item.tag))}</span>
+            <span class="snapshot-cap">${escapeHtml(this.i18n.pick(item.caption))}</span>
+          </figcaption>
+        </figure>
+      `
+      )
       .join('');
   }
 
-  syncFilterPills() {
-    document.querySelectorAll('.filter-pill').forEach((btn) => {
-      const filter = btn.getAttribute('data-filter') || 'all';
-      const active = filter === this.activeFilter;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-  }
+  initIntroCurtain() {
+    const curtain = document.getElementById('intro-curtain');
+    if (!curtain) return;
+    if (getMotionMode() === 'off') return;
 
-  bindHobbyFilters() {
-    const bar = document.querySelector('.filter-bar');
-    if (!bar) return;
-
-    bindTablistKeyboard(bar, '.filter-pill');
-
-    bar.querySelectorAll('.filter-pill').forEach((pill) => {
-      pill.addEventListener('click', () => {
-        const filter = pill.getAttribute('data-filter') || 'all';
-        if (filter === this.activeFilter) return;
-
-        this.activeFilter = filter;
-        runViewTransition(() => {
-          this.syncFilterPills();
-          this.renderHobbies();
-          const grid = document.getElementById('hobbies-grid');
-          if (this.animations && grid) {
-            this.animations.animateFilteredCards(grid);
-          }
-        });
-      });
-    });
-  }
-
-  renderHobbies() {
-    const grid = document.getElementById('hobbies-grid');
-    if (!grid) return;
-
-    const filtered =
-      this.activeFilter === 'all'
-        ? PORTFOLIO_DATA.hobbies
-        : PORTFOLIO_DATA.hobbies.filter((h) => h.category === this.activeFilter);
-
-    const actionLabel = this.i18n.t('personal.cardAction');
-
-    grid.innerHTML = filtered
-      .map((item) => {
-        const tags = (item.notes || [])
-          .slice(0, 3)
-          .map((n) => `<span class="tag-chip">${escapeHtml(n)}</span>`)
-          .join('');
-
-        return `
-          <button type="button" class="hobby-card" data-hobby-id="${escapeHtml(item.id)}">
-            <div class="hobby-cover">
-              ${renderHobbyCover(item)}
-              <div class="hobby-cover-meta">
-                <span class="hobby-index tabular-nums">${escapeHtml(item.index)}</span>
-                <span class="hobby-year tabular-nums">${escapeHtml(item.year)}</span>
-              </div>
-            </div>
-            <h3 class="hobby-title">${escapeHtml(item.title)}</h3>
-            <p class="hobby-tagline">${escapeHtml(this.i18n.pick(item.tagline))}</p>
-            <div class="hobby-footer">
-              <div class="tag-row">${tags}</div>
-              <span class="hobby-action">${escapeHtml(actionLabel)} →</span>
-            </div>
-          </button>
-        `;
-      })
-      .join('');
-
-    grid.querySelectorAll('.hobby-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const id = card.getAttribute('data-hobby-id');
-        if (id) this.openHobbyModal(id, card);
-      });
-    });
-
-    if (this.animations) {
-      this.animations.bindDynamicInteractions(grid);
-    }
-  }
-
-  bindModalEvents() {
-    const dialog = document.getElementById('hobby-modal');
-    const closeBtn = document.getElementById('modal-close-btn');
-    if (!dialog) return;
-
-    if (closeBtn) {
-      closeBtn.addEventListener('click', () => dialog.close());
+    const sessionKey = 'aryandita-intro-seen';
+    try {
+      if (window.sessionStorage.getItem(sessionKey) === '1') return;
+      window.sessionStorage.setItem(sessionKey, '1');
+    } catch {
+      // Proceed once if sessionStorage is unavailable
     }
 
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) {
-        dialog.close();
-      }
-    });
+    let dismissed = false;
+    let autoTimer = null;
 
-    dialog.addEventListener('close', () => {
-      this.activeHobbyId = null;
-      if (this.animations) this.animations.resumeScroll();
-      if (this.lastFocusedTrigger && typeof this.lastFocusedTrigger.focus === 'function') {
-        this.lastFocusedTrigger.focus();
-      }
-      this.lastFocusedTrigger = null;
-    });
-  }
-
-  openHobbyModal(hobbyId, triggerEl) {
-    const dialog = document.getElementById('hobby-modal');
-    const item = PORTFOLIO_DATA.hobbies.find((h) => h.id === hobbyId);
-    if (!dialog || !item) return;
-
-    this.activeHobbyId = hobbyId;
-    this.lastFocusedTrigger = triggerEl || document.activeElement;
-    this.populateModal(item);
-
-    if (this.animations) this.animations.pauseScroll();
-    dialog.showModal();
-    if (this.animations) this.animations.animateModalOpen(dialog);
-  }
-
-  populateModal(item) {
-    const setText = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') dismiss();
     };
 
-    setText('modal-index', item.index);
-    setText('modal-title', item.title);
-    setText('modal-tagline', this.i18n.pick(item.tagline));
-    setText('modal-context', this.i18n.pick(item.context));
-    setText('modal-year', item.year);
-    setText('modal-category', this.i18n.t(`personal.filters.${item.category}`));
-    setText('modal-story', this.i18n.pick(item.story));
-    setText('modal-craft', this.i18n.pick(item.craft));
-    setText('modal-status', this.i18n.pick(item.status));
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      window.clearTimeout(autoTimer);
+      document.removeEventListener('keydown', onKeyDown);
+      curtain.classList.add('is-leaving');
+      window.setTimeout(() => {
+        curtain.setAttribute('hidden', '');
+        curtain.classList.remove('is-leaving');
+      }, 420);
+    };
 
-    const artwork = document.getElementById('modal-artwork');
-    if (artwork) {
-      artwork.innerHTML = renderHobbyCover(item);
-    }
+    curtain.removeAttribute('hidden');
+    curtain.addEventListener('click', dismiss, { once: true });
+    document.addEventListener('keydown', onKeyDown);
+    autoTimer = window.setTimeout(dismiss, 1400);
+  }
 
-    const showcaseWrap = document.getElementById('modal-showcase');
-    if (showcaseWrap) {
-      this.renderShowcase(showcaseWrap, item);
-      if (this.animations) {
-        this.animations.bindDynamicInteractions(showcaseWrap);
+  bindDeskAudio() {
+    const omBtn = document.getElementById('btn-play-om');
+    const omLabel = document.getElementById('btn-play-om-label');
+    const rindikBtn = document.getElementById('btn-play-rindik');
+
+    const setOmState = (playing) => {
+      if (omBtn) {
+        omBtn.classList.toggle('is-playing', playing);
+        omBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
       }
+      if (omLabel) {
+        omLabel.textContent = this.i18n.t(playing ? 'about.audioVoiceStop' : 'about.audioVoice');
+      }
+    };
+
+    if (omBtn) {
+      omBtn.addEventListener('click', () => {
+        const audioSrc = PORTFOLIO_DATA.meta.assets?.omAudio;
+        if (!audioSrc) return;
+        if (!this.omAudio) {
+          this.omAudio = new Audio(audioSrc);
+          this.omAudio.preload = 'none';
+          this.omAudio.addEventListener('ended', () => setOmState(false));
+          this.omAudio.addEventListener('error', () => setOmState(false));
+        }
+        if (!this.omAudio.paused) {
+          this.omAudio.pause();
+          this.omAudio.currentTime = 0;
+          setOmState(false);
+          return;
+        }
+        this.omAudio.currentTime = 0;
+        setOmState(true);
+        const playPromise = this.omAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => setOmState(false));
+        }
+      });
     }
 
-    const notesWrap = document.getElementById('modal-notes');
-    if (notesWrap) {
-      notesWrap.innerHTML = (item.notes || [])
-        .map((n) => `<span class="tag-chip">${escapeHtml(n)}</span>`)
-        .join('');
-    }
-
-    const actionsWrap = document.getElementById('modal-actions');
-    const liveLink = document.getElementById('modal-live-link');
-    const githubLink = document.getElementById('modal-github-link');
-    const hasLive = Boolean(item.links && item.links.live);
-    const hasGithub = Boolean(item.links && item.links.github);
-
-    if (liveLink) {
-      liveLink.style.display = hasLive ? '' : 'none';
-      if (hasLive) liveLink.href = item.links.live;
-    }
-    if (githubLink) {
-      githubLink.style.display = hasGithub ? '' : 'none';
-      if (hasGithub) githubLink.href = item.links.github;
-    }
-    if (actionsWrap) {
-      actionsWrap.style.display = hasLive || hasGithub ? '' : 'none';
+    if (rindikBtn) {
+      rindikBtn.addEventListener('click', () => {
+        const notes = [523.25, 659.25, 783.99, 880.0];
+        notes.forEach((freq, idx) => {
+          window.setTimeout(() => playRindikNote(freq), idx * 135);
+        });
+      });
     }
   }
 
-  renderShowcase(container, item) {
-    const sc = item.showcase;
-    if (!sc) {
-      container.hidden = true;
-      container.innerHTML = '';
-      return;
+  renderAbout() {
+    const titleEl = document.getElementById('about-hand');
+    const bodyEl = document.getElementById('about-body');
+    const omLabel = document.getElementById('btn-play-om-label');
+
+    if (titleEl) {
+      const lines = String(this.i18n.t('about.handTitle')).split('\n');
+      titleEl.innerHTML = lines.map((l) => escapeHtml(l)).join('<br>');
+    }
+    if (bodyEl) {
+      const paras = this.i18n.t('about.paragraphs') || [];
+      bodyEl.innerHTML = paras.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+    }
+    if (omLabel) {
+      const isPlaying = Boolean(this.omAudio && !this.omAudio.paused);
+      omLabel.textContent = this.i18n.t(isPlaying ? 'about.audioVoiceStop' : 'about.audioVoice');
+    }
+  }
+
+  renderHobbies(restoreFocusTab = false) {
+    const tabsEl = document.getElementById('hobby-tabs');
+    const panelEl = document.getElementById('hobby-panel');
+    if (!tabsEl || !panelEl) return;
+
+    const hobbies = PORTFOLIO_DATA.hobbies;
+    const current = hobbies.find((h) => h.id === this.activeHobbyId) || hobbies[0];
+    this.activeHobbyId = current.id;
+
+    tabsEl.innerHTML = hobbies
+      .map((h) => {
+        const isActive = h.id === current.id;
+        const logoImg = h.logo
+          ? `<img src="${escapeHtml(h.logo)}" alt="" class="tab-logo" aria-hidden="true">`
+          : '';
+        return `
+          <button
+            type="button"
+            role="tab"
+            class="hobby-tab ${isActive ? 'is-active' : ''}"
+            data-hobby-tab="${escapeHtml(h.id)}"
+            aria-selected="${isActive ? 'true' : 'false'}"
+            tabindex="${isActive ? '0' : '-1'}"
+          >
+            ${logoImg}
+            <span>${escapeHtml(h.shortLabel || h.title)}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    bindTablistKeyboard(tabsEl, '.hobby-tab');
+
+    tabsEl.querySelectorAll('.hobby-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextId = btn.getAttribute('data-hobby-tab');
+        if (!nextId || nextId === this.activeHobbyId) return;
+        this.activeHobbyId = nextId;
+        this.renderHobbies(true);
+      });
+    });
+
+    if (restoreFocusTab) {
+      const refreshed = tabsEl.querySelector(`[data-hobby-tab="${current.id}"]`);
+      if (refreshed) refreshed.focus();
     }
 
-    container.hidden = false;
-    const headerHtml = `
-      <div class="showcase-head">
-        <span class="showcase-eyebrow">${escapeHtml(this.i18n.t('personal.showcaseLabel'))}</span>
-        <h3 class="showcase-title">${escapeHtml(this.i18n.pick(sc.title))}</h3>
-      </div>
-      <p class="showcase-hint">${escapeHtml(this.i18n.pick(sc.hint))}</p>
-    `;
+    const kindLabel = current.kind === 'writing'
+      ? this.i18n.t('hobbies.writingLabel')
+      : this.i18n.t('hobbies.appLabel');
 
-    if (sc.type === 'aksara') {
-      const tiles = sc.glyphs
+    const identityHtml = current.logo
+      ? `<div class="hobby-identity">
+           <img src="${escapeHtml(current.logo)}" alt="${escapeHtml(current.title)} logo" class="app-logo-large">
+           <div>
+             <div class="hobby-eyebrow">${escapeHtml(current.year)} · ${escapeHtml(kindLabel)}</div>
+             <h3 class="hobby-title">${escapeHtml(current.title)}</h3>
+           </div>
+         </div>`
+      : `<div style="margin-bottom:0.85rem;">
+           <div class="hobby-eyebrow">${escapeHtml(current.year)} · ${escapeHtml(kindLabel)}</div>
+           <h3 class="hobby-title">${escapeHtml(current.title)}</h3>
+         </div>`;
+
+    const factsHtml = (current.facts || []).map((f) => `<span>${escapeHtml(f)}</span>`).join('');
+    let linkHtml = '';
+    if (current.links && current.links.length) {
+      linkHtml = `<div class="hobby-links-row">${current.links
         .map(
-          (g, i) => `
-          <button type="button" class="aksara-tile ${i === 0 ? 'is-active' : ''}" data-glyph-idx="${i}">
-            <span class="aksara-glyph">${escapeHtml(g.char)}</span>
-            <span class="aksara-latin">${escapeHtml(g.latin)}</span>
-          </button>
-        `
+          (l) =>
+            `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="stamp-btn ${l.primary ? 'solid' : ''}">${escapeHtml(this.i18n.pick(l.label))} ↗</a>`
         )
-        .join('');
-      const first = sc.glyphs[0];
-      container.innerHTML = `
-        ${headerHtml}
-        <div class="aksara-grid">${tiles}</div>
-        <div class="aksara-readout" id="aksara-readout">
-          ${escapeHtml(first.char)} · ${escapeHtml(first.latin)}: ${escapeHtml(first.note)}
+        .join('')}</div>`;
+    } else if (current.link) {
+      linkHtml = `<div class="hobby-links-row"><a href="${escapeHtml(current.link)}" target="_blank" rel="noopener noreferrer" class="stamp-btn">${escapeHtml(this.i18n.t('hobbies.visitRepo'))} ↗</a></div>`;
+    }
+
+    const rindikHtml = current.glyphs
+      ? `<div class="rindik-block">
+           <p class="rindik-hint">${escapeHtml(this.i18n.t('hobbies.rindikHint'))}</p>
+           <div class="glyph-row">
+             ${current.glyphs
+               .map(
+                 (g) => `<button type="button" class="glyph-btn" data-freq="${g.freq}"><span class="glyph-char">${escapeHtml(g.char)}</span><span>${escapeHtml(g.latin)}</span></button>`
+               )
+               .join('')}
+           </div>
+         </div>`
+      : '';
+
+    let rightColumnHtml = '';
+    if (current.demos && current.demos.length) {
+      const idx = (this.demoIndexMap[current.id] ?? 0) % current.demos.length;
+      const demo = current.demos[idx];
+      const warmClass = current.demoBg === 'warm' ? 'is-warm' : '';
+      rightColumnHtml = `
+        <div class="demo-gallery" aria-label="${escapeHtml(this.i18n.t('hobbies.demoLabel'))}">
+          <button type="button" class="demo-stage-btn ${warmClass}" id="demo-zoom-btn" data-zoom-src="${escapeHtml(demo.src)}" data-zoom-cap="${escapeHtml(this.i18n.pick(demo.caption))}">
+            <img src="${escapeHtml(demo.src)}" alt="${escapeHtml(current.title)}: ${escapeHtml(this.i18n.pick(demo.label))}" loading="lazy" decoding="async">
+          </button>
+          <div class="demo-bar">
+            <p class="demo-caption"><strong>${idx + 1}/${current.demos.length} · ${escapeHtml(this.i18n.pick(demo.label))}:</strong> ${escapeHtml(this.i18n.pick(demo.caption))}</p>
+            <div class="demo-nav">
+              <button type="button" id="demo-prev">${escapeHtml(this.i18n.t('hobbies.prevBtn'))}</button>
+              <button type="button" id="demo-next">${escapeHtml(this.i18n.t('hobbies.nextBtn'))}</button>
+            </div>
+          </div>
+          <div class="demo-thumbs" style="--thumb-cols:${current.demos.length}" role="group" aria-label="Demo screenshots">
+            ${current.demos
+              .map(
+                (d, i) => `
+                <button type="button" class="demo-thumb ${warmClass} ${i === idx ? 'is-active' : ''}" data-demo-idx="${i}" aria-label="${escapeHtml(this.i18n.pick(d.label))}">
+                  <img src="${escapeHtml(d.src)}" alt="" loading="lazy" decoding="async">
+                </button>
+              `
+              )
+              .join('')}
+          </div>
+          <div class="demo-zoom-hint">${escapeHtml(this.i18n.t('hobbies.zoomHint'))}</div>
         </div>
       `;
-
-      container.querySelectorAll('.aksara-tile').forEach((tile) => {
-        tile.addEventListener('click', () => {
-          const idx = Number(tile.getAttribute('data-glyph-idx'));
-          const g = sc.glyphs[idx];
-          if (!g) return;
-          container.querySelectorAll('.aksara-tile').forEach((t) => t.classList.toggle('is-active', t === tile));
-          const readout = container.querySelector('#aksara-readout');
-          if (readout) {
-            readout.textContent = `${g.char} · ${g.latin}: ${g.note}`;
-          }
-          playRindikNote(g.freq);
-        });
-      });
-      return;
-    }
-
-    if (sc.type === 'companion') {
-      const tabs = sc.tabs
-        .map(
-          (tab, i) => `
-          <button type="button" class="showcase-tab ${i === 0 ? 'is-active' : ''}" data-comp-idx="${i}">
-            ${escapeHtml(this.i18n.pick(tab.label))}
-          </button>
-        `
-        )
-        .join('');
-      const previewImg = sc.previewImage
-        ? `<div class="companion-preview-frame"><img src="${escapeHtml(sc.previewImage)}" alt="Sit With Me: Nara &amp; Raka 2D Characters" class="companion-preview-img" loading="lazy"></div>`
-        : '';
-
-      container.innerHTML = `
-        ${headerHtml}
-        ${previewImg}
-        <div class="showcase-tabs">${tabs}</div>
-        <div class="showcase-detail-card" id="companion-detail-card"></div>
+    } else if (current.logo && current.id === 'naura-v2') {
+      rightColumnHtml = `
+        <div class="logo-showcase-card">
+          <img src="${escapeHtml(current.logo)}" alt="${escapeHtml(current.title)} avatar">
+          <p>${escapeHtml(this.i18n.t('hobbies.nauraNote'))}</p>
+        </div>
       `;
-
-      const renderTab = (idx) => {
-        const t = sc.tabs[idx] || sc.tabs[0];
-        const card = container.querySelector('#companion-detail-card');
-        if (!card || !t) return;
-        card.innerHTML = `
-          <div class="showcase-detail-meta"><span>${escapeHtml(t.meta)}</span></div>
-          <p>${escapeHtml(this.i18n.pick(t.detail))}</p>
-        `;
-      };
-      renderTab(0);
-
-      container.querySelectorAll('.showcase-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const idx = Number(tab.getAttribute('data-comp-idx'));
-          container.querySelectorAll('.showcase-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-          renderTab(idx);
-        });
-      });
-      return;
-    }
-
-    if (sc.type === 'trilogy') {
-      const tabs = sc.books
-        .map(
-          (b, i) => `
-          <button type="button" class="showcase-tab ${i === 0 ? 'is-active' : ''}" data-book-idx="${i}">
-            ${escapeHtml(b.vol)}: ${escapeHtml(b.title)}
-          </button>
-        `
-        )
-        .join('');
-
-      container.innerHTML = `
-        ${headerHtml}
-        <div class="showcase-tabs">${tabs}</div>
-        <div class="showcase-detail-card" id="trilogy-detail-card"></div>
+    } else if (current.volumes && current.volumes.length) {
+      rightColumnHtml = `
+        <div class="volume-stack">
+          ${current.volumes
+            .map(
+              (v) => `
+              <div class="volume-row">
+                <div class="volume-row-tag">${escapeHtml(v.vol)}</div>
+                <div class="volume-row-title">${escapeHtml(v.title)}</div>
+                <div class="volume-row-meta">${escapeHtml(v.detail)}</div>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
       `;
-
-      const renderBook = (idx) => {
-        const b = sc.books[idx] || sc.books[0];
-        const card = container.querySelector('#trilogy-detail-card');
-        if (!card || !b) return;
-        card.innerHTML = `
-          <div class="showcase-detail-meta">
-            <span>${escapeHtml(b.words)}</span>
-            <span>·</span>
-            <span>${escapeHtml(b.pages)}</span>
-            <span>·</span>
-            <span>${escapeHtml(b.motif)}</span>
-          </div>
-          <p>${escapeHtml(this.i18n.pick(b.note))}</p>
-        `;
-      };
-      renderBook(0);
-
-      container.querySelectorAll('.showcase-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const idx = Number(tab.getAttribute('data-book-idx'));
-          container.querySelectorAll('.showcase-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-          renderBook(idx);
-        });
-      });
-      return;
     }
 
-    if (sc.type === 'story-bible') {
-      const tabs = sc.entries
-        .map(
-          (entry, i) => `
-          <button type="button" class="showcase-tab ${i === 0 ? 'is-active' : ''}" data-story-idx="${i}">
-            ${escapeHtml(entry.name)}
-          </button>
-        `
-        )
-        .join('');
+    panelEl.innerHTML = `
+      <div class="hobby-panel-grid">
+        <div>
+          ${identityHtml}
+          <p class="hobby-summary">${escapeHtml(this.i18n.pick(current.summary))}</p>
+          <div class="hobby-facts">${factsHtml}</div>
+          ${linkHtml}
+          ${rindikHtml}
+        </div>
+        <div>${rightColumnHtml}</div>
+      </div>
+    `;
 
-      container.innerHTML = `
-        ${headerHtml}
-        <div class="showcase-tabs">${tabs}</div>
-        <div class="showcase-detail-card" id="story-detail-card"></div>
-      `;
+    panelEl.querySelectorAll('[data-freq]').forEach((btn) => {
+      btn.addEventListener('click', () => playRindikNote(Number(btn.getAttribute('data-freq'))));
+    });
 
-      const renderEntry = (idx) => {
-        const e = sc.entries[idx] || sc.entries[0];
-        const card = container.querySelector('#story-detail-card');
-        if (!card || !e) return;
-        card.innerHTML = `
-          <div class="showcase-detail-meta">
-            <span>${escapeHtml(e.name)}</span>
-            <span>·</span>
-            <span>${escapeHtml(this.i18n.pick(e.genre))}</span>
-          </div>
-          <p>${escapeHtml(this.i18n.pick(e.detail))}</p>
-        `;
-      };
-      renderEntry(0);
-
-      container.querySelectorAll('.showcase-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const idx = Number(tab.getAttribute('data-story-idx'));
-          container.querySelectorAll('.showcase-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-          renderEntry(idx);
-        });
+    panelEl.querySelectorAll('[data-demo-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.demoIndexMap[current.id] = Number(btn.getAttribute('data-demo-idx'));
+        this.renderHobbies(false);
       });
-      return;
+    });
+
+    const prevBtn = panelEl.querySelector('#demo-prev');
+    const nextBtn = panelEl.querySelector('#demo-next');
+    if (prevBtn && current.demos) {
+      prevBtn.addEventListener('click', () => {
+        const len = current.demos.length;
+        this.demoIndexMap[current.id] = ((this.demoIndexMap[current.id] ?? 0) - 1 + len) % len;
+        this.renderHobbies(false);
+      });
+    }
+    if (nextBtn && current.demos) {
+      nextBtn.addEventListener('click', () => {
+        const len = current.demos.length;
+        this.demoIndexMap[current.id] = ((this.demoIndexMap[current.id] ?? 0) + 1) % len;
+        this.renderHobbies(false);
+      });
     }
 
-    if (sc.type === 'server-map') {
-      const nodes = sc.layers
-        .map(
-          (layer) => `
-          <div class="server-node-card">
-            <strong>${escapeHtml(layer.label)}</strong>
-            <span>${escapeHtml(layer.detail)}</span>
-          </div>
-        `
-        )
-        .join('');
-      container.innerHTML = `${headerHtml}<div class="server-nodes">${nodes}</div>`;
+    const zoomBtn = panelEl.querySelector('#demo-zoom-btn');
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', () => {
+        this.openLightbox(
+          zoomBtn.getAttribute('data-zoom-src'),
+          zoomBtn.getAttribute('data-zoom-cap'),
+          zoomBtn
+        );
+      });
+    }
+
+    if (this.animations) {
+      this.animations.bindDynamicInteractions(tabsEl);
+      this.animations.bindDynamicInteractions(panelEl);
     }
   }
 
@@ -902,37 +697,32 @@ class PortfolioApp {
     const dialog = document.getElementById('cv-modal');
     const closeBtn = document.getElementById('cv-close-btn');
     const printBtn = document.getElementById('cv-print-btn');
-    if (!dialog) return;
 
     document.querySelectorAll('[data-open-cv]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        this.openCvModal(trigger);
-      });
+      trigger.addEventListener('click', () => this.openCvModal(trigger));
     });
 
-    if (closeBtn) {
+    if (closeBtn && dialog) {
       closeBtn.addEventListener('click', () => dialog.close());
     }
-
     if (printBtn) {
       printBtn.addEventListener('click', () => {
+        this.renderCvContent();
         window.print();
       });
     }
-
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) {
-        dialog.close();
-      }
-    });
-
-    dialog.addEventListener('close', () => {
-      if (this.animations) this.animations.resumeScroll();
-      if (this.lastFocusedTrigger && typeof this.lastFocusedTrigger.focus === 'function') {
-        this.lastFocusedTrigger.focus();
-      }
-      this.lastFocusedTrigger = null;
-    });
+    if (dialog) {
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        if (this.animations) this.animations.resumeScroll();
+        if (this.lastFocusedTrigger && typeof this.lastFocusedTrigger.focus === 'function') {
+          this.lastFocusedTrigger.focus();
+        }
+        this.lastFocusedTrigger = null;
+      });
+    }
   }
 
   openCvModal(triggerEl) {
@@ -945,12 +735,43 @@ class PortfolioApp {
     if (this.animations) this.animations.animateModalOpen(dialog);
   }
 
+  bindLightboxModal() {
+    const dialog = document.getElementById('lightbox-modal');
+    const closeBtn = document.getElementById('lightbox-close-btn');
+    if (!dialog) return;
+    if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      if (this.animations) this.animations.resumeScroll();
+      if (this.lastFocusedTrigger && typeof this.lastFocusedTrigger.focus === 'function') {
+        this.lastFocusedTrigger.focus();
+      }
+      this.lastFocusedTrigger = null;
+    });
+  }
+
+  openLightbox(src, caption, triggerEl) {
+    const dialog = document.getElementById('lightbox-modal');
+    const img = document.getElementById('lightbox-img');
+    const cap = document.getElementById('lightbox-caption');
+    if (!dialog || !img || !src) return;
+    this.lastFocusedTrigger = triggerEl || document.activeElement;
+    img.src = src;
+    img.alt = caption || 'Screenshot preview';
+    if (cap) cap.textContent = caption || '';
+    if (this.animations) this.animations.pauseScroll();
+    dialog.showModal();
+    if (this.animations) this.animations.animateModalOpen(dialog);
+  }
+
   renderCvContent() {
     const lang = this.i18n.getLang();
     const cv = PORTFOLIO_DATA.resume[lang] || PORTFOLIO_DATA.resume.en;
     const labels = PORTFOLIO_DATA.ui[lang]?.cv?.sections || PORTFOLIO_DATA.ui.en.cv.sections;
     const { meta } = PORTFOLIO_DATA;
-    const avatarSrc = meta.assets && meta.assets.avatar;
+    const avatarSrc = meta.assets?.avatar || '';
 
     const expHtml = PORTFOLIO_DATA.experience
       .map(
@@ -986,12 +807,11 @@ class PortfolioApp {
     const langHtml = cv.languages
       .map((l) => `<li><strong>${escapeHtml(l.name)}</strong> · ${escapeHtml(l.level)}</li>`)
       .join('');
-
     const avatarHtml = avatarSrc
       ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(meta.name)}" class="cv-avatar" decoding="async">`
       : '';
 
-    const sheetInnerHtml = `
+    const sheetHtml = `
       <div class="cv-header">
         <div class="cv-header-main">
           <h2 id="cv-modal-title" class="cv-name">${escapeHtml(meta.name)}</h2>
@@ -1000,22 +820,18 @@ class PortfolioApp {
         </div>
         ${avatarHtml}
       </div>
-
       <div>
         <h3 class="cv-section-title">${escapeHtml(labels.summary)}</h3>
         <p class="cv-summary">${escapeHtml(cv.summary)}</p>
       </div>
-
       <div>
         <h3 class="cv-section-title">${escapeHtml(labels.experience)}</h3>
         <ul class="cv-list">${expHtml}</ul>
       </div>
-
       <div>
         <h3 class="cv-section-title">${escapeHtml(labels.education)}</h3>
         <ul class="cv-list">${eduHtml}</ul>
       </div>
-
       <div class="cv-columns">
         <div>
           <h3 class="cv-section-title">${escapeHtml(labels.competencies)}</h3>
@@ -1026,7 +842,6 @@ class PortfolioApp {
           <ul class="cv-bullets">${langHtml}</ul>
         </div>
       </div>
-
       <div>
         <h3 class="cv-section-title">${escapeHtml(labels.interests)}</h3>
         <p class="cv-summary">${escapeHtml(cv.interests)}</p>
@@ -1035,70 +850,70 @@ class PortfolioApp {
 
     const modalSheet = document.getElementById('cv-sheet');
     const printResume = document.getElementById('print-resume');
-    if (modalSheet) modalSheet.innerHTML = sheetInnerHtml;
+    if (modalSheet) modalSheet.innerHTML = sheetHtml;
     if (printResume) {
-      printResume.innerHTML = `<div class="cv-sheet">${sheetInnerHtml.replace('id="cv-modal-title"', '')}</div>`;
+      printResume.innerHTML = `<div class="cv-sheet">${sheetHtml.replace('id="cv-modal-title"', '')}</div>`;
     }
   }
 
-  bindContactActions() {
-    const copyBtn = document.getElementById('copy-email-btn');
-    const badge = document.getElementById('copy-email-badge');
-    if (!copyBtn) return;
-
-    copyBtn.addEventListener('click', async () => {
-      const email = PORTFOLIO_DATA.meta.email;
-      let copied = false;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(email);
-          copied = true;
-        } catch {
-          copied = false;
+  bindCopyButtons() {
+    const bindOne = (btnId, labelElId) => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const email = PORTFOLIO_DATA.meta.email;
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(email);
+            copied = true;
+          } catch {
+            copied = false;
+          }
         }
-      }
-
-      if (!copied) {
-        const helper = document.createElement('textarea');
-        helper.value = email;
-        helper.setAttribute('readonly', '');
-        helper.style.position = 'fixed';
-        helper.style.opacity = '0';
-        document.body.appendChild(helper);
-        helper.select();
-        try {
-          copied = document.execCommand('copy');
-        } catch {
-          copied = false;
+        if (!copied) {
+          const helper = document.createElement('textarea');
+          helper.value = email;
+          helper.setAttribute('readonly', '');
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.appendChild(helper);
+          helper.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+          document.body.removeChild(helper);
         }
-        document.body.removeChild(helper);
-      }
+        if (copied) {
+          const labelTarget = labelElId ? document.getElementById(labelElId) : btn;
+          const prevKey = btnId === 'hero-copy-email' ? 'hero.ctaCopy' : 'contact.copyBtn';
+          if (labelTarget) labelTarget.textContent = this.i18n.t('hero.ctaCopied');
+          this.showToast(`${this.i18n.t('contact.toastCopied')}${email}`);
+          window.setTimeout(() => {
+            if (labelTarget) labelTarget.textContent = this.i18n.t(prevKey);
+          }, 2000);
+        }
+      });
+    };
 
-      if (copied) {
-        if (badge) badge.textContent = this.i18n.t('contact.emailCopied');
-        this.showToast(`${this.i18n.t('contact.toastCopied')}${email}`);
-        window.setTimeout(() => {
-          if (badge) badge.textContent = this.i18n.t('contact.copyEmail');
-        }, 2200);
-      }
-    });
+    bindOne('hero-copy-email', 'hero-copy-label');
+    bindOne('footer-copy-btn', null);
   }
 
   showToast(message) {
     const region = document.getElementById('toast-region');
     if (!region) return;
-
     region.innerHTML = `<div class="toast-pill">${escapeHtml(message)}</div>`;
     const pill = region.querySelector('.toast-pill');
     if (pill && this.animations) {
       this.animations.animateToast(pill);
     }
-
     window.clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => {
       region.innerHTML = '';
-    }, 2600);
+    }, 2400);
   }
 
   bindMobileMenu() {
@@ -1108,26 +923,13 @@ class PortfolioApp {
 
     const setOpen = (open) => {
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.setAttribute(
-        'aria-label',
-        this.i18n.t(open ? 'nav.menuClose' : 'nav.menuOpen')
-      );
-      if (open) {
-        drawer.removeAttribute('hidden');
-      } else {
-        drawer.setAttribute('hidden', '');
-      }
+      btn.setAttribute('aria-label', this.i18n.t(open ? 'nav.menuClose' : 'nav.menuOpen'));
+      if (open) drawer.removeAttribute('hidden');
+      else drawer.setAttribute('hidden', '');
     };
 
-    btn.addEventListener('click', () => {
-      const isOpen = btn.getAttribute('aria-expanded') === 'true';
-      setOpen(!isOpen);
-    });
-
-    drawer.querySelectorAll('a, button').forEach((item) => {
-      item.addEventListener('click', () => setOpen(false));
-    });
-
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    drawer.querySelectorAll('a, button').forEach((item) => item.addEventListener('click', () => setOpen(false)));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
         setOpen(false);
@@ -1137,23 +939,25 @@ class PortfolioApp {
   }
 
   startClock() {
-    const headerClock = document.getElementById('header-clock');
+    const headerStatus = document.getElementById('header-status');
     const footerClock = document.getElementById('local-clock');
-    if (!headerClock && !footerClock) return;
+    if (!headerStatus && !footerClock) return;
 
     const update = () => {
-      const { slot, timeText } = this.getBaliTimeInfo();
-      if (headerClock) headerClock.textContent = timeText;
-      if (footerClock) footerClock.textContent = timeText;
-      if (this.lastGreetingSlot && this.lastGreetingSlot !== slot) {
-        this.renderTrilingualGreeting();
-      } else {
-        const shiftPill = document.querySelector('.greeting-shift-pill span:last-child');
-        const shiftData = PORTFOLIO_DATA.trilingualGreeting?.shifts?.[slot];
-        if (shiftPill && shiftData) {
-          shiftPill.textContent = `${this.i18n.pick(shiftData.shiftLabel)} · ${timeText}`;
-        }
+      let timeText = 'UTC+8';
+      try {
+        const formatted = new Intl.DateTimeFormat('en-GB', {
+          timeZone: PORTFOLIO_DATA.meta.timezone,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        timeText = `${formatted} WITA`;
+      } catch {
+        timeText = 'UTC+8';
       }
+      if (headerStatus) headerStatus.textContent = `BADUNG, BALI · ${timeText}`;
+      if (footerClock) footerClock.textContent = timeText;
     };
 
     update();
