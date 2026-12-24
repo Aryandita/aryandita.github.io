@@ -16,22 +16,46 @@ function esc(str) {
     .replaceAll("'", '&#39;');
 }
 
-function replaceById(html, id, tagName, innerHtml) {
-  const re = new RegExp(`(<${tagName}[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</${tagName}>)`, 'i');
-  if (!re.test(html)) {
+function replaceSectionById(html, sectionId, newSectionInner) {
+  const openRe = new RegExp(`<section[^>]*\\bid="${sectionId}"[^>]*>`, 'i');
+  const openMatch = openRe.exec(html);
+  if (!openMatch) throw new Error(`Could not find <section id="${sectionId}">`);
+  const contentStart = openMatch.index + openMatch[0].length;
+  const closeIdx = html.indexOf('</section>', contentStart);
+  if (closeIdx === -1) throw new Error(`Could not find closing </section> for #${sectionId}`);
+  return html.slice(0, contentStart) + newSectionInner + html.slice(closeIdx);
+}
+
+function replaceByIdBalanced(html, id, tagName, innerHtml) {
+  const openRe = new RegExp(`<${tagName}\\b[^>]*\\bid="${id}"[^>]*>`, 'i');
+  const openMatch = openRe.exec(html);
+  if (!openMatch) {
     throw new Error(`Could not find <${tagName} id="${id}"> in index.html`);
   }
-  return html.replace(re, `$1${innerHtml}$2`);
+  const contentStart = openMatch.index + openMatch[0].length;
+  const tokenRe = new RegExp(`<(/?)${tagName}\\b[^>]*>`, 'gi');
+  tokenRe.lastIndex = contentStart;
+  let depth = 1;
+  let m;
+  while ((m = tokenRe.exec(html)) !== null) {
+    const isClose = m[1] === '/';
+    const isSelfClose = m[0].endsWith('/>');
+    if (isSelfClose) continue;
+    depth += isClose ? -1 : 1;
+    if (depth === 0) {
+      return html.slice(0, contentStart) + innerHtml + html.slice(m.index);
+    }
+  }
+  throw new Error(`Unbalanced <${tagName} id="${id}"> in index.html`);
 }
 
 function buildStaticEnSections() {
   const ui = PORTFOLIO_DATA.ui.en;
 
-  const regSlipRows = ui.regSlip.rows
-    .map(
-      (r) => `\n            <div class="reg-row"><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`
-    )
-    .join('') + '\n          ';
+  const regSlipRows =
+    ui.regSlip.rows
+      .map((r) => `\n            <div class="reg-row"><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`)
+      .join('') + '\n          ';
 
   const aboutBody = ui.about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('');
 
@@ -60,7 +84,8 @@ function buildStaticEnSections() {
         <div class="folio-sheet">
           <div class="cap-cols">${PORTFOLIO_DATA.capabilities
             .map(
-              (grp) => `<div><h3>${esc(grp.title.en)}</h3><ul>${grp.items.en.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`
+              (grp) =>
+                `<div><h3>${esc(grp.title.en)}</h3><ul>${grp.items.en.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`
             )
             .join('')}</div>
         </div>
@@ -96,7 +121,8 @@ function buildStaticEnSections() {
             <h3 class="mini-label">${esc(ui.education.eduCol)}</h3>
             ${PORTFOLIO_DATA.education
               .map(
-                (ed) => `<div class="edu-row"><strong>${esc(ed.program.en)}</strong><span class="tabular-nums">${esc(ed.institution)} · ${esc(ed.period.en)}</span></div>`
+                (ed) =>
+                  `<div class="edu-row"><strong>${esc(ed.program.en)}</strong><span class="tabular-nums">${esc(ed.institution)} · ${esc(ed.period.en)}</span></div>`
               )
               .join('')}
           </div>
@@ -104,19 +130,34 @@ function buildStaticEnSections() {
             <h3 class="mini-label">${esc(ui.education.credCol)}</h3>
             ${PORTFOLIO_DATA.credentials
               .map(
-                (cr) => `<div class="edu-row"><strong>${esc(cr.title.en)}</strong><span class="tabular-nums">${esc(cr.org)} · ${esc(cr.period.en)}</span></div>`
+                (cr) =>
+                  `<div class="edu-row"><strong>${esc(cr.title.en)}</strong><span class="tabular-nums">${esc(cr.org)} · ${esc(cr.period.en)}</span></div>`
               )
               .join('')}
           </div>
         </div>
       </article>`;
 
+  const certCornerSvg = `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 30V10H6V6H10V2H30" stroke="currentColor" stroke-width="1.4"/><path d="M6 30V14H10V10H14V6H30" stroke="currentColor" stroke-width="0.9" opacity="0.6"/><path d="M2 2H6V6H2V2Z" fill="currentColor" opacity="0.28"/><path d="M10 10L13 13L10 16L7 13L10 10Z" stroke="currentColor" stroke-width="0.95" opacity="0.8"/></svg>`;
+  const certMidHSvg = `<svg viewBox="0 0 44 10" fill="none" aria-hidden="true"><path d="M0 5H14M30 5H44" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><path d="M22 1L27 5L22 9L17 5L22 1Z" stroke="currentColor" stroke-width="1.15" fill="var(--cert-mat-bg)"/><circle cx="22" cy="5" r="1.2" fill="currentColor"/></svg>`;
+  const certMidVSvg = `<svg viewBox="0 0 10 44" fill="none" aria-hidden="true"><path d="M5 0V14M5 30V44" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><path d="M1 22L5 17L9 22L5 27L1 22Z" stroke="currentColor" stroke-width="1.15" fill="var(--cert-mat-bg)"/><circle cx="5" cy="22" r="1.2" fill="currentColor"/></svg>`;
+
   const certGrid = PORTFOLIO_DATA.certificates
     .map(
       (item) => `
         <button type="button" class="cert-card" data-cert-full="${esc(item.full)}" data-cert-caption="${esc(item.caption.en)}">
-          <div class="cert-frame">
-            <img src="${esc(item.thumb)}" alt="${esc(item.caption.en)}" width="640" height="480" loading="lazy" decoding="async">
+          <div class="cert-frame-box">
+            <span class="cert-orn tl" aria-hidden="true">${certCornerSvg}</span>
+            <span class="cert-orn tr" aria-hidden="true">${certCornerSvg}</span>
+            <span class="cert-orn bl" aria-hidden="true">${certCornerSvg}</span>
+            <span class="cert-orn br" aria-hidden="true">${certCornerSvg}</span>
+            <span class="cert-mid top" aria-hidden="true">${certMidHSvg}</span>
+            <span class="cert-mid bottom" aria-hidden="true">${certMidHSvg}</span>
+            <span class="cert-mid-side left" aria-hidden="true">${certMidVSvg}</span>
+            <span class="cert-mid-side right" aria-hidden="true">${certMidVSvg}</span>
+            <div class="cert-stage">
+              <img src="${esc(item.thumb)}" alt="${esc(item.caption.en)}" width="640" height="480" loading="lazy" decoding="async">
+            </div>
           </div>
           <div class="cert-meta">
             <div class="cert-top-row">
@@ -187,7 +228,7 @@ async function main() {
   const ui = PORTFOLIO_DATA.ui.en;
   const s = buildStaticEnSections();
 
-  // Populate hero text nodes that were previously empty in HTML
+  // Populate hero & intro text nodes
   html = html.replace(
     /<p class="hero-tagline" data-i18n="hero\.tagline">[\s\S]*?<\/p>/,
     `<p class="hero-tagline" data-i18n="hero.tagline">${esc(ui.hero.tagline)}</p>`
@@ -201,33 +242,97 @@ async function main() {
     `<p class="bio-secondary" data-i18n="hero.bioSecondary">${esc(ui.hero.bioSecondary)}</p>`
   );
   html = html.replace(
-    /<p class="hobby-note" data-i18n="hobbies\.note">[\s\S]*?<\/p>/,
-    `<p class="hobby-note" data-i18n="hobbies.note">${esc(ui.hobbies.note)}</p>`
-  );
-  html = html.replace(
     /<p class="footer-note" data-i18n="contact\.note">[\s\S]*?<\/p>/,
     `<p class="footer-note" data-i18n="contact.note">${esc(ui.contact.note)}</p>`
   );
 
-  html = replaceById(html, 'reg-slip-rows', 'dl', s.regSlipRows);
-  html = replaceById(html, 'about-body', 'div', s.aboutBody);
-  html = replaceById(html, 'experience-stack', 'div', s.expStack);
-  html = replaceById(html, 'skills-folio', 'div', s.skillsFolio);
-  html = replaceById(html, 'concierge-picks-grid', 'div', s.conciergeGrid);
-  html = replaceById(html, 'highlights-grid', 'div', s.highlightsGrid);
-  html = replaceById(html, 'education-folio', 'div', s.eduFolio);
-  html = replaceById(html, 'certificates-grid', 'div', s.certGrid);
-  html = replaceById(html, 'hobby-tabs', 'div', s.hobbyTabs);
-  html = replaceById(html, 'hobby-panel', 'div', s.hobbyPanel);
+  html = replaceByIdBalanced(html, 'reg-slip-rows', 'dl', s.regSlipRows);
+  html = replaceByIdBalanced(html, 'about-body', 'div', s.aboutBody);
 
-  // Sync hobby-panel aria-labelledby with first tab
-  html = html.replace(
-    /<div id="hobby-panel" class="hobby-panel" role="tabpanel"[^>]*>/,
-    `<div id="hobby-panel" class="hobby-panel" role="tabpanel" aria-labelledby="hobby-tab-${esc(PORTFOLIO_DATA.hobbies[0].id)}">`
+  // Replace entire section interiors to guarantee zero duplicate leftovers from earlier runs
+  html = replaceSectionById(
+    html,
+    'experience',
+    `
+      <div class="section-head">
+        <h2 data-i18n="experience.heading">${esc(ui.experience.heading)}</h2>
+        <span data-i18n="experience.meta">${esc(ui.experience.meta)}</span>
+      </div>
+      <div id="experience-stack" class="folio-stack">${s.expStack}</div>
+    `
+  );
+  html = replaceSectionById(
+    html,
+    'skills',
+    `
+      <div class="section-head">
+        <h2 data-i18n="skills.heading">${esc(ui.skills.heading)}</h2>
+        <span data-i18n="skills.meta">${esc(ui.skills.meta)}</span>
+      </div>
+      <div id="skills-folio">${s.skillsFolio}</div>
+    `
+  );
+  html = replaceSectionById(
+    html,
+    'concierge-picks',
+    `
+      <div class="section-head">
+        <h2 data-i18n="conciergePicks.heading">${esc(ui.conciergePicks.heading)}</h2>
+        <span data-i18n="conciergePicks.meta">${esc(ui.conciergePicks.meta)}</span>
+      </div>
+      <div id="concierge-picks-grid" class="concierge-grid">${s.conciergeGrid}</div>
+    `
+  );
+  html = replaceSectionById(
+    html,
+    'highlights',
+    `
+      <div class="section-head">
+        <h2 data-i18n="highlights.heading">${esc(ui.highlights.heading)}</h2>
+        <span data-i18n="highlights.meta">${esc(ui.highlights.meta)}</span>
+      </div>
+      <div id="highlights-grid" class="highlights-grid">${s.highlightsGrid}</div>
+    `
+  );
+  html = replaceSectionById(
+    html,
+    'education',
+    `
+      <div class="section-head">
+        <h2 data-i18n="education.heading">${esc(ui.education.heading)}</h2>
+        <span data-i18n="education.meta">${esc(ui.education.meta)}</span>
+      </div>
+      <div id="education-folio">${s.eduFolio}</div>
+    `
+  );
+  html = replaceSectionById(
+    html,
+    'certificates',
+    `
+      <div class="section-head">
+        <h2 data-i18n="certificates.heading">${esc(ui.certificates.heading)}</h2>
+        <span data-i18n="certificates.meta">${esc(ui.certificates.meta)}</span>
+      </div>
+      <div id="certificates-grid" class="certificates-grid">${s.certGrid}</div>
+    `
+  );
+  html = replaceSectionById(
+    html,
+    'hobbies',
+    `
+      <div class="section-head">
+        <h2 data-i18n="hobbies.heading">${esc(ui.hobbies.heading)}</h2>
+        <span data-i18n="hobbies.meta">${esc(ui.hobbies.meta)}</span>
+      </div>
+      <p class="hobby-note" data-i18n="hobbies.note">${esc(ui.hobbies.note)}</p>
+
+      <div id="hobby-tabs" class="hobby-tabs" role="tablist" data-i18n-aria="aria.hobbyTabs" aria-label="${esc(ui.aria.hobbyTabs)}">${s.hobbyTabs}</div>
+      <div id="hobby-panel" class="hobby-panel" role="tabpanel" aria-labelledby="hobby-tab-${esc(PORTFOLIO_DATA.hobbies[0].id)}">${s.hobbyPanel}</div>
+    `
   );
 
   await fs.writeFile(INDEX_PATH, html, 'utf8');
-  console.log(`[prerender] Updated index.html (${(html.length / 1024).toFixed(1)}KB with full static EN content)`);
+  console.log(`[prerender] Cleanly rebuilt index.html (${(html.length / 1024).toFixed(1)}KB)`);
 }
 
 main().catch((err) => {

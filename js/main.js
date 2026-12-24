@@ -6,6 +6,22 @@ const THEME_STORAGE_KEY = 'aryandita-theme-v2';
 const MOTION_STORAGE_KEY = 'aryandita-motion';
 const MOTION_ORDER = ['full', 'gentle', 'off'];
 
+const CANDI_CORNER_SVG = `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 30V10H6V6H10V2H30" stroke="currentColor" stroke-width="1.4"/><path d="M6 30V14H10V10H14V6H30" stroke="currentColor" stroke-width="0.9" opacity="0.6"/><path d="M2 2H6V6H2V2Z" fill="currentColor" opacity="0.28"/><path d="M10 10L13 13L10 16L7 13L10 10Z" stroke="currentColor" stroke-width="0.95" opacity="0.8"/></svg>`;
+const CANDI_MID_H_SVG = `<svg viewBox="0 0 44 10" fill="none" aria-hidden="true"><path d="M0 5H14M30 5H44" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><path d="M22 1L27 5L22 9L17 5L22 1Z" stroke="currentColor" stroke-width="1.15" fill="var(--cert-mat-bg)"/><circle cx="22" cy="5" r="1.2" fill="currentColor"/></svg>`;
+const CANDI_MID_V_SVG = `<svg viewBox="0 0 10 44" fill="none" aria-hidden="true"><path d="M5 0V14M5 30V44" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><path d="M1 22L5 17L9 22L5 27L1 22Z" stroke="currentColor" stroke-width="1.15" fill="var(--cert-mat-bg)"/><circle cx="5" cy="22" r="1.2" fill="currentColor"/></svg>`;
+
+function buildCandiFrameOrnaments() {
+  return `
+            <span class="cert-orn tl" aria-hidden="true">${CANDI_CORNER_SVG}</span>
+            <span class="cert-orn tr" aria-hidden="true">${CANDI_CORNER_SVG}</span>
+            <span class="cert-orn bl" aria-hidden="true">${CANDI_CORNER_SVG}</span>
+            <span class="cert-orn br" aria-hidden="true">${CANDI_CORNER_SVG}</span>
+            <span class="cert-mid top" aria-hidden="true">${CANDI_MID_H_SVG}</span>
+            <span class="cert-mid bottom" aria-hidden="true">${CANDI_MID_H_SVG}</span>
+            <span class="cert-mid-side left" aria-hidden="true">${CANDI_MID_V_SVG}</span>
+            <span class="cert-mid-side right" aria-hidden="true">${CANDI_MID_V_SVG}</span>`;
+}
+
 function escapeHtml(str) {
   return String(str)
     .replaceAll('&', '&amp;')
@@ -443,15 +459,18 @@ class PortfolioApp {
           data-cert-full="${escapeHtml(item.full)}"
           data-cert-caption="${escapeHtml(caption)}"
         >
-          <div class="cert-frame">
-            <img
-              src="${escapeHtml(item.thumb)}"
-              alt="${escapeHtml(caption)}"
-              width="640"
-              height="480"
-              loading="lazy"
-              decoding="async"
-            >
+          <div class="cert-frame-box">
+            ${buildCandiFrameOrnaments()}
+            <div class="cert-stage">
+              <img
+                src="${escapeHtml(item.thumb)}"
+                alt="${escapeHtml(caption)}"
+                width="640"
+                height="480"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
           </div>
           <div class="cert-meta">
             <div class="cert-top-row">
@@ -739,6 +758,16 @@ class PortfolioApp {
         <div>${rightColumnHtml}</div>
       </div>
     `;
+
+    if (restoreFocusTab && getMotionMode() !== 'off' && typeof panelEl.animate === 'function') {
+      panelEl.animate(
+        [
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 200, easing: 'ease-out' }
+      );
+    }
 
     panelEl.querySelectorAll('[data-freq]').forEach((btn) => {
       btn.addEventListener('click', () => playRindikNote(Number(btn.getAttribute('data-freq'))));

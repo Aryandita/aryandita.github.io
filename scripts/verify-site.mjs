@@ -194,27 +194,50 @@ async function main() {
     const firstTabSelected = await page.locator('#hobby-tabs .hobby-tab').first().getAttribute('aria-selected');
     check(firstTabId === 'pasraman' && firstTabSelected === 'true', `First hobby tab ("${firstTabId}") is active by default`);
 
-    // Dual-Mode CV Modal checks
+    // Dual-Mode CV Modal checks + desktop photo right-alignment check
     await page.locator('#header-cv-btn').click();
     await page.waitForTimeout(260);
     check(await page.locator('#cv-modal[open]').isVisible(), 'Header RESUME / CV opens #cv-modal');
     check(await page.locator('#cv-sheet .cv-avatar').isVisible(), 'Hospitality CV tab displays portrait photo');
+    const cvHeaderLayout = await page.evaluate(() => {
+      const main = document.querySelector('#cv-sheet .cv-header-main')?.getBoundingClientRect();
+      const avatar = document.querySelector('#cv-sheet .cv-avatar')?.getBoundingClientRect();
+      const contact = document.querySelector('#cv-sheet .cv-contact-line')?.getBoundingClientRect();
+      if (!main || !avatar || !contact) return { ok: false };
+      const sideBySide = avatar.left >= main.right - 2 && avatar.top < contact.bottom;
+      return { ok: sideBySide, avatarLeft: Math.round(avatar.left), mainRight: Math.round(main.right), avatarTop: Math.round(avatar.top), contactBottom: Math.round(contact.bottom), w: Math.round(avatar.width), h: Math.round(avatar.height) };
+    });
+    check(cvHeaderLayout.ok, `CV modal Hospitality photo sits right-aligned beside header (${JSON.stringify(cvHeaderLayout)})`);
+    await page.screenshot({ path: path.join(SCRATCH, 'cv-modal-hospitality-candi.png') });
     check(!/SMP Negeri 3 Mengwi/i.test(await page.locator('#cv-sheet').innerText()), 'Hospitality CV omits SMP');
+    check((await page.locator('#cv-download-link').getAttribute('href')) === './assets/CV-I-Gede-Aryandita-Praftian.pdf', 'EN Hospitality CV links to EN PDF');
     await page.locator('#cv-tab-ats').click();
     await page.waitForTimeout(120);
     check(await page.locator('#cv-sheet.is-ats').isVisible(), 'ATS tab adds .is-ats');
     check(/Availability:\s*Immediate\s*\(Jan 2027\)/i.test(await page.locator('#cv-sheet').innerText()), 'ATS CV shows Immediate availability');
+    check((await page.locator('#cv-download-link').getAttribute('href')) === './assets/CV-I-Gede-Aryandita-Praftian-ATS.pdf', 'ATS CV links to ATS PDF');
     await page.locator('#cv-tab-hospitality').click();
     await page.waitForTimeout(100);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
     check(!(await page.locator('#cv-modal[open]').count()), 'Escape closes #cv-modal');
 
-    // Scroll to bottom -> /contact MUST be active!
+    // No "SMP Negeri 3 Mengwi" anywhere on page + "Dia Sahabatku" consistency in #highlights
+    const mainTextEn = await page.locator('#main-content').innerText();
+    check(!/SMP Negeri 3 Mengwi/i.test(mainTextEn), 'Main page EN omits SMP Negeri 3 Mengwi');
+    const highlightsText = await page.locator('#highlights').innerText();
+    check(highlightsText.includes('Dia Sahabatku') && !/Aku dan Pilihan Terbaikku/i.test(highlightsText), '#highlights references "Dia Sahabatku" consistently');
+    const eduText = await page.locator('#education').innerText();
+    check(eduText.includes('Dia Sahabatku') && !/SMP Negeri 3 Mengwi/i.test(eduText), '#education omits SMP and references "Dia Sahabatku"');
+
+    // Scroll to bottom -> /contact MUST be active AND .scroll-progress must advance!
+    const progressBefore = await page.locator('#scroll-progress').evaluate((el) => getComputedStyle(el).transform);
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await page.waitForTimeout(300);
     const contactActive = await page.locator('[data-section-link="contact"]').evaluate((el) => el.classList.contains('is-active'));
+    const progressAfter = await page.locator('#scroll-progress').evaluate((el) => el.style.transform);
     check(contactActive, 'Scroll-spy activates /contact at bottom of page');
+    check(progressBefore !== progressAfter && progressAfter.includes('scaleX'), `Reading progress bar updates on scroll (${progressBefore} -> ${progressAfter})`);
 
     // Certificates (9 real WebPs, exact order, object-fit: contain, lightbox portrait test)
     await page.locator('#certificates').scrollIntoViewIfNeeded();
@@ -244,6 +267,10 @@ async function main() {
           naturalWidth: img?.naturalWidth || 0,
           naturalHeight: img?.naturalHeight || 0,
           hasAriaOverride: c.hasAttribute('aria-label'),
+          ornCount: c.querySelectorAll('.cert-orn').length,
+          midCount: c.querySelectorAll('.cert-mid').length,
+          midSideCount: c.querySelectorAll('.cert-mid-side').length,
+          allOrnsHidden: Array.from(c.querySelectorAll('.cert-orn, .cert-mid, .cert-mid-side')).every((o) => o.getAttribute('aria-hidden') === 'true'),
         };
       });
     }, initialCertLoading);
@@ -256,6 +283,10 @@ async function main() {
     check(
       certData.every((c) => c.loading === 'lazy' && c.decoding === 'async' && c.fit === 'contain' && c.naturalWidth > 0 && !c.hasAriaOverride),
       `All 9 certs lazy/decoded/contain/loaded with no aria-label mismatch`
+    );
+    check(
+      certData.every((c) => c.ornCount === 4 && c.midCount === 2 && c.midSideCount === 2 && c.allOrnsHidden),
+      'All 9 cert cards have complete 4-sided Candi Bentar frame (4 corners + 4 mid diamonds, all aria-hidden="true")'
     );
     check(
       certData[0]?.naturalHeight > certData[0]?.naturalWidth,
@@ -317,6 +348,11 @@ async function main() {
       (await page.locator('#cv-download-link').getAttribute('href')) === './assets/CV-I-Gede-Aryandita-Praftian-ID.pdf',
       'ID mode links Hospitality download to Indonesian PDF'
     );
+    check(
+      !/SMP Negeri 3 Mengwi/i.test(await page.locator('#main-content').innerText()) &&
+        (await page.locator('#highlights').innerText()).includes('Dia Sahabatku'),
+      'ID mode omits SMP and references "Dia Sahabatku" in #highlights'
+    );
 
     // Back to EN
     await page.locator('#lang-toggle').click();
@@ -354,7 +390,15 @@ async function main() {
       seriousLight.length === 0,
       `Axe Light mode 0 critical/serious violations (got ${seriousLight.length}: ${seriousLight.map((v) => v.id).join(', ')})`
     );
-    await page.screenshot({ path: path.join(SCRATCH, 'desktop-light-final.png'), fullPage: true });
+    await page.screenshot({ path: path.join(SCRATCH, 'desktop-light-candi.png'), fullPage: true });
+
+    // Capture closeup of Candi Bentar row (temporarily hide sticky header for clean crop)
+    await page.locator('#certificates').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { const h = document.querySelector('.site-header'); if (h) h.style.visibility = 'hidden'; });
+    await page.locator('#certificates').screenshot({ path: path.join(SCRATCH, 'certificates-candi-light.png') });
+    await page.evaluate(() => { const h = document.querySelector('.site-header'); if (h) h.style.visibility = ''; });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
     // Check Dark mode + dynamic theme-color meta + Axe-Core Dark
     await page.locator('#theme-toggle').click();
@@ -367,7 +411,12 @@ async function main() {
       seriousDark.length === 0,
       `Axe Dark mode 0 critical/serious violations (got ${seriousDark.length}: ${seriousDark.map((v) => v.id).join(', ')})`
     );
-    await page.screenshot({ path: path.join(SCRATCH, 'desktop-dark-final.png'), fullPage: true });
+    await page.screenshot({ path: path.join(SCRATCH, 'desktop-dark-candi.png'), fullPage: true });
+    await page.locator('#certificates').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { const h = document.querySelector('.site-header'); if (h) h.style.visibility = 'hidden'; });
+    await page.locator('#certificates').screenshot({ path: path.join(SCRATCH, 'certificates-candi-dark.png') });
+    await page.evaluate(() => { const h = document.querySelector('.site-header'); if (h) h.style.visibility = ''; });
 
     check(bannedCdnRequests.length === 0, `Zero GSAP/ScrollTrigger/SplitText/Motion CDN requests`);
     check(consoleErrors.length === 0, `Desktop 0 console errors (got ${consoleErrors.join(' | ')})`);

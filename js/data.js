@@ -426,14 +426,6 @@ export const PORTFOLIO_DATA = {
       },
       institution: 'SMK Pratama Widya Mandala Badung, Bali',
     },
-    {
-      period: { en: '2020 – 2023', id: '2020 – 2023' },
-      program: {
-        en: 'Junior High School',
-        id: 'SMP',
-      },
-      institution: 'SMP Negeri 3 Mengwi, Badung, Bali',
-    },
   ],
 
   capabilities: [
@@ -568,12 +560,12 @@ export const PORTFOLIO_DATA = {
       tone: 'linen',
       tag: { en: 'Recognition & Discipline', id: 'Penghargaan & Kedisiplinan' },
       title: {
-        en: 'School Achievement Medal & Published Anthology',
-        id: 'Medali Penghargaan Sekolah & Buku Antologi',
+        en: 'School Achievement & Published Anthology',
+        id: 'Prestasi Sekolah & Antologi Nasional',
       },
       desc: {
-        en: 'Earned school recognition during hospitality education and contributed a published essay to the Halo Penulis anthology (Aku dan Pilihan Terbaikku), reflecting steady follow-through and clear communication.',
-        id: 'Meraih penghargaan sekolah selama menempuh pendidikan perhotelan serta menerbitkan tulisan dalam antologi Halo Penulis (Aku dan Pilihan Terbaikku), cerminan ketekunan dan komunikasi yang rapi.',
+        en: 'Earned hospitality recognition during vocational school and was selected as a published author in the Halo Penulis anthology "Dia Sahabatku" (Batch 19, Detak Pustaka & Halo Penulis, Mar 2024), reflecting steady follow-through and clear communication.',
+        id: 'Meraih penghargaan sekolah selama menempuh pendidikan perhotelan serta terpilih sebagai penulis antologi Halo Penulis "Dia Sahabatku" (Batch 19, Detak Pustaka & Halo Penulis, Mar 2024), cerminan ketekunan dan komunikasi yang rapi.',
       },
     },
   ],
@@ -595,9 +587,9 @@ export const PORTFOLIO_DATA = {
       org: 'SMK Pratama Widya Mandala Badung',
     },
     {
-      period: { en: 'Published Work', id: 'Karya Terbit' },
-      title: { en: 'Published Anthology Contributor', id: 'Kontributor Buku Antologi' },
-      org: 'Halo Penulis · Aku dan Pilihan Terbaikku',
+      period: { en: 'Mar 2024', id: 'Mar 2024' },
+      title: { en: 'Selected National Anthology Author', id: 'Penulis Terpilih Antologi Nasional' },
+      org: 'Detak Pustaka & Halo Penulis · "Dia Sahabatku" (Batch 19)',
     },
   ],
 
@@ -931,17 +923,17 @@ export const PORTFOLIO_DATA = {
         id: 'Naskah lanjutan & kontribusi buku antologi Halo Penulis',
       },
       summary: {
-        en: "Ongoing personal drafts exploring two different moods: Nusantara agrarian fantasy set in Desa Adhill (Agni's Journey) and a quiet psychological mystery (Lisa's Journey). Previously contributed a published piece to the Halo Penulis anthology book Aku dan Pilihan Terbaikku.",
-        id: "Draf cerita pribadi dengan dua suasana berbeda: fantasi agraris Nusantara di Desa Adhill (Agni's Journey) dan misteri psikologis tenang (Lisa's Journey). Sebelumnya ikut menerbitkan tulisan dalam antologi Halo Penulis berjudul Aku dan Pilihan Terbaikku.",
+        en: "Ongoing personal drafts exploring two different moods: Nusantara agrarian fantasy set in Desa Adhill (Agni's Journey) and a quiet psychological mystery (Lisa's Journey). Previously selected as a published author in the Halo Penulis anthology \"Dia Sahabatku\" (Writing Competition Batch 19, Detak Pustaka & Halo Penulis, Mar 2024).",
+        id: "Draf cerita pribadi dengan dua suasana berbeda: fantasi agraris Nusantara di Desa Adhill (Agni's Journey) dan misteri psikologis tenang (Lisa's Journey). Sebelumnya terpilih sebagai penulis dalam antologi Halo Penulis berjudul \"Dia Sahabatku\" (Lomba Menulis Batch 19, Detak Pustaka & Halo Penulis, Mar 2024).",
       },
       facts: {
-        en: ["Agni's Journey (Desa Adhill)", "Lisa's Journey", 'Aku dan Pilihan Terbaikku'],
-        id: ["Agni's Journey (Desa Adhill)", "Lisa's Journey", 'Aku dan Pilihan Terbaikku'],
+        en: ["Agni's Journey (Desa Adhill)", "Lisa's Journey", 'Dia Sahabatku (Batch 19)'],
+        id: ["Agni's Journey (Desa Adhill)", "Lisa's Journey", 'Dia Sahabatku (Batch 19)'],
       },
       volumes: [
         { vol: { en: 'Draft I', id: 'Draf I' }, title: "Agni's Journey", detail: { en: 'Nusantara agrarian fantasy · Desa Adhill', id: 'Fantasi agraris Nusantara · Desa Adhill' } },
         { vol: { en: 'Draft II', id: 'Draf II' }, title: "Lisa's Journey", detail: { en: 'Quiet psychological mystery', id: 'Misteri psikologis tenang' } },
-        { vol: { en: 'Published', id: 'Terbit' }, title: 'Aku dan Pilihan Terbaikku', detail: { en: 'Halo Penulis anthology book', id: 'Buku antologi Halo Penulis' } },
+        { vol: { en: 'Published', id: 'Terbit' }, title: 'Dia Sahabatku', detail: { en: 'Detak Pustaka & Halo Penulis · Batch 19 (Mar 2024)', id: 'Detak Pustaka & Halo Penulis · Batch 19 (Mar 2024)' } },
       ],
       link: '',
     },
@@ -983,7 +975,7 @@ export const PORTFOLIO_DATA = {
         'Guest Information, Local Directions & Grooming / Hospitality SOP Standards',
       ],
       interests:
-        "Personal hobbies outside work: writing fantasy fiction (Lucian's Magic Journey trilogy, Agni's & Lisa's Journey, and Halo Penulis anthology contributor) and small personal apps (Pasraman Aksara Bali v1.2.0, Sit With Me v0.18.18).",
+        "Personal hobbies outside work: writing fantasy fiction (Lucian's Magic Journey trilogy, Agni's & Lisa's Journey, and Halo Penulis \"Dia Sahabatku\" anthology author) and small personal apps (Pasraman Aksara Bali v1.2.0, Sit With Me v0.18.18).",
     },
     id: {
       headline: 'Trainee Front Office & Layanan Tamu · Badung, Bali',
@@ -1020,7 +1012,7 @@ export const PORTFOLIO_DATA = {
         'Informasi Fasilitas Hotel, Petunjuk Arah Lokal & Standar Grooming / SOP Perhotelan',
       ],
       interests:
-        "Hobi di waktu luang: menulis cerita fantasi (trilogi Lucian's Magic Journey, Agni's & Lisa's Journey, dan kontributor antologi Halo Penulis) serta aplikasi pribadi (Pasraman Aksara Bali v1.2.0, Sit With Me v0.18.18).",
+        "Hobi di waktu luang: menulis cerita fantasi (trilogi Lucian's Magic Journey, Agni's & Lisa's Journey, serta penulis antologi Halo Penulis \"Dia Sahabatku\") dan aplikasi pribadi (Pasraman Aksara Bali v1.2.0, Sit With Me v0.18.18).",
     },
   },
 };

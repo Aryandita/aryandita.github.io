@@ -82,20 +82,20 @@ export async function initAnimations() {
 
   const revealEl = (el, delayMs = 0) => {
     if (!el) return;
-    el.style.transitionDelay = delayMs > 0 ? `${delayMs}ms` : '';
+    el.style.setProperty('--reveal-delay', delayMs > 0 ? `${delayMs}ms` : '0ms');
     el.classList.remove('reveal-pending');
     el.classList.add('reveal-visible');
     if (revealObserver) revealObserver.unobserve(el);
     if (delayMs > 0) {
       window.setTimeout(() => {
-        el.style.transitionDelay = '';
+        el.style.removeProperty('--reveal-delay');
       }, 420 + delayMs);
     }
   };
 
   const revealAllImmediately = () => {
     document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
-      el.style.transitionDelay = '';
+      el.style.removeProperty('--reveal-delay');
       el.classList.remove('reveal-pending');
       el.classList.add('reveal-visible');
     });
@@ -109,7 +109,7 @@ export async function initAnimations() {
     pending.forEach((el) => {
       const rect = el.getBoundingClientRect();
       if (rect.top < vh) {
-        const delay = isMotionDisabled() ? 0 : Math.min(batchIdx, 2) * 35;
+        const delay = isMotionDisabled() ? 0 : Math.min(batchIdx, 5) * 55;
         revealEl(el, delay);
         batchIdx += 1;
       }
@@ -142,7 +142,7 @@ export async function initAnimations() {
         let enteringIdx = 0;
         entries.forEach((entry) => {
           if (entry.isIntersecting || entry.boundingClientRect.top < vh) {
-            const delay = entry.isIntersecting ? Math.min(enteringIdx, 2) * 35 : 0;
+            const delay = entry.isIntersecting ? Math.min(enteringIdx, 5) * 55 : 0;
             revealEl(entry.target, delay);
             enteringIdx += 1;
           }
