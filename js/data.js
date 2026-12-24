@@ -142,7 +142,7 @@ export const PORTFOLIO_DATA = {
       },
       certificates: {
         heading: 'Certificates & Awards',
-        meta: 'IHG Academy · LSP DMI · Achievements & Publications',
+        meta: 'IHG Academy · LSP\u00A0DMI · Achievements & Publications',
         zoomHint: 'Click to inspect',
       },
       hobbies: {
@@ -151,7 +151,7 @@ export const PORTFOLIO_DATA = {
         note: 'Writing and apps below are personal hobbies done in my free time. They are not listed as professional technical credentials on my Front Office CV.',
         visitRepo: 'View on GitHub',
         rindikHint: 'Tap a Balinese character to hear a soft Pelog Rindik tone:',
-        demoLabel: 'Demo Gallery',
+        demoLabel: 'App Preview',
         prevBtn: 'Prev',
         nextBtn: 'Next',
         zoomHint: 'Click screenshot to enlarge',
@@ -165,7 +165,7 @@ export const PORTFOLIO_DATA = {
         copyBtn: 'Copy email',
         whatsappBtn: 'WhatsApp',
         toastCopied: 'Email copied: ',
-        cvBtn: 'CV / Resume',
+        cvBtn: 'Resume / CV',
       },
       cv: {
         eyebrow: 'Curriculum Vitae · Front Office Hospitality',
@@ -297,7 +297,7 @@ export const PORTFOLIO_DATA = {
       },
       certificates: {
         heading: 'Sertifikat & Penghargaan',
-        meta: 'IHG Academy · LSP DMI · Prestasi & Publikasi',
+        meta: 'IHG Academy · LSP\u00A0DMI · Prestasi & Publikasi',
         zoomHint: 'Klik untuk memperbesar',
       },
       hobbies: {
@@ -306,7 +306,7 @@ export const PORTFOLIO_DATA = {
         note: 'Tulisan cerita dan aplikasi di bawah ini murni hobi pribadi di waktu luang, bukan daftar keahlian teknis profesional di CV Front Office saya.',
         visitRepo: 'Lihat di GitHub',
         rindikHint: 'Klik aksara Bali di bawah untuk mendengar nada Rindik Pelog lembut:',
-        demoLabel: 'Galeri Demo',
+        demoLabel: 'Pratinjau Aplikasi',
         prevBtn: 'Sebelumnya',
         nextBtn: 'Berikutnya',
         zoomHint: 'Klik gambar untuk memperbesar',
@@ -329,7 +329,7 @@ export const PORTFOLIO_DATA = {
         tabAts: 'CV ATS 1 Halaman (Tanpa Foto)',
         printBtn: 'Cetak / Simpan PDF',
         downloadBtn: 'Unduh PDF',
-        downloadHospitality: 'Unduh PDF Perhotelan (ID)',
+        downloadHospitality: 'Unduh PDF (ID)',
         downloadAts: 'Unduh PDF ATS',
         whatsappBtn: 'WhatsApp',
         linkedinBtn: 'LinkedIn',
@@ -635,11 +635,11 @@ export const PORTFOLIO_DATA = {
         en: 'Hospitality Competency Units Breakdown',
         id: 'Rincian Nilai Unit Kompetensi Perhotelan',
       },
-      issuer: 'Front Office 86/87/88 · Housekeeping 83/83/83 (LSP DMI)',
+      issuer: 'Front Office 86/87/88 · Housekeeping 83/83/83 (LSP\u00A0DMI)',
       year: { en: 'May 2026', id: 'Mei 2026' },
       caption: {
-        en: 'Hospitality Competency Units Breakdown — Front Office 86/87/88 & Housekeeping 83/83/83, LSP DMI, May 2026',
-        id: 'Daftar Nilai Unit Kompetensi Perhotelan — Front Office 86/87/88 & Housekeeping 83/83/83, LSP DMI, Mei 2026',
+        en: 'Hospitality Competency Units Breakdown — Front Office 86/87/88 & Housekeeping 83/83/83, LSP\u00A0DMI, May 2026',
+        id: 'Daftar Nilai Unit Kompetensi Perhotelan — Front Office 86/87/88 & Housekeeping 83/83/83, LSP\u00A0DMI, Mei 2026',
       },
     },
     {
@@ -765,7 +765,7 @@ export const PORTFOLIO_DATA = {
       ],
       demos: [
         {
-          src: './assets/demo-pasraman-1.webp',
+          src: { en: './assets/demo-pasraman-1-en.webp', id: './assets/demo-pasraman-1.webp' },
           label: { en: 'Showcase', id: 'Ringkasan' },
           caption: {
             en: 'Prada Lontar multi-screen overview across Cakepan, Nyurat, and Pasanggihan.',

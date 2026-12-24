@@ -182,6 +182,7 @@ function buildStaticEnSections() {
 
   const facts = Array.isArray(defaultHobby.facts) ? defaultHobby.facts : defaultHobby.facts.en;
   const demo = defaultHobby.demos?.[0];
+  const demoSrc = demo ? (typeof demo.src === 'string' ? demo.src : demo.src.en) : '';
   const hobbyPanel = `
       <div class="hobby-panel-grid">
         <div>
@@ -201,8 +202,9 @@ function buildStaticEnSections() {
         ${
           demo
             ? `<div class="demo-gallery" aria-label="${esc(ui.hobbies.demoLabel)}">
-                <button type="button" class="demo-stage-btn ${defaultHobby.demoBg === 'warm' ? 'is-warm' : ''}" id="demo-zoom-btn" data-zoom-src="${esc(demo.src)}" data-zoom-cap="${esc(demo.caption.en)}">
-                  <img src="${esc(demo.src)}" alt="${esc(defaultHobby.title)}: ${esc(demo.label.en)}" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
+                <div class="demo-gallery-label">${esc(ui.hobbies.demoLabel)}</div>
+                <button type="button" class="demo-stage-btn ${defaultHobby.demoBg === 'warm' ? 'is-warm' : ''}" id="demo-zoom-btn" data-zoom-src="${esc(demoSrc)}" data-zoom-cap="${esc(demo.caption.en)}">
+                  <img src="${esc(demoSrc)}" alt="${esc(defaultHobby.title)}: ${esc(demo.label.en)}" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
                 </button>
               </div>`
             : ''

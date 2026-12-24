@@ -203,12 +203,14 @@ async function main() {
       const main = document.querySelector('#cv-sheet .cv-header-main')?.getBoundingClientRect();
       const avatar = document.querySelector('#cv-sheet .cv-avatar')?.getBoundingClientRect();
       const contact = document.querySelector('#cv-sheet .cv-contact-line')?.getBoundingClientRect();
-      if (!main || !avatar || !contact) return { ok: false };
+      const contactEl = document.querySelector('#cv-sheet .cv-contact-line');
+      if (!main || !avatar || !contact || !contactEl) return { ok: false };
       const sideBySide = avatar.left >= main.right - 2 && avatar.top < contact.bottom;
-      return { ok: sideBySide, avatarLeft: Math.round(avatar.left), mainRight: Math.round(main.right), avatarTop: Math.round(avatar.top), contactBottom: Math.round(contact.bottom), w: Math.round(avatar.width), h: Math.round(avatar.height) };
+      const noEllipsis = contactEl.scrollWidth <= contactEl.clientWidth + 1 && /LinkedIn\s*↗/.test(contactEl.textContent || '');
+      return { ok: sideBySide && noEllipsis, sideBySide, noEllipsis, avatarLeft: Math.round(avatar.left), mainRight: Math.round(main.right), contactScrollW: Math.round(contactEl.scrollWidth), contactClientW: Math.round(contactEl.clientWidth), w: Math.round(avatar.width), h: Math.round(avatar.height) };
     });
-    check(cvHeaderLayout.ok, `CV modal Hospitality photo sits right-aligned beside header (${JSON.stringify(cvHeaderLayout)})`);
-    await page.screenshot({ path: path.join(SCRATCH, 'cv-modal-hospitality-candi.png') });
+    check(cvHeaderLayout.ok, `CV modal Hospitality photo right-aligned & LinkedIn contact line unclipped (${JSON.stringify(cvHeaderLayout)})`);
+    await page.screenshot({ path: path.join(SCRATCH, 'cv-modal-hospitality-finish.png') });
     check(!/SMP Negeri 3 Mengwi/i.test(await page.locator('#cv-sheet').innerText()), 'Hospitality CV omits SMP');
     check((await page.locator('#cv-download-link').getAttribute('href')) === './assets/CV-I-Gede-Aryandita-Praftian.pdf', 'EN Hospitality CV links to EN PDF');
     await page.locator('#cv-tab-ats').click();
@@ -231,6 +233,9 @@ async function main() {
     check(eduText.includes('Dia Sahabatku') && !/SMP Negeri 3 Mengwi/i.test(eduText), '#education omits SMP and references "Dia Sahabatku"');
 
     // Scroll to bottom -> /contact MUST be active AND .scroll-progress must advance!
+    // Reading progress bar thickness (3px) & advances on scroll
+    const progressH = await page.locator('#scroll-progress').evaluate((el) => getComputedStyle(el).height);
+    check(progressH === '3px', `.scroll-progress thickness is 3px (got ${progressH})`);
     const progressBefore = await page.locator('#scroll-progress').evaluate((el) => getComputedStyle(el).transform);
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await page.waitForTimeout(300);
@@ -294,15 +299,39 @@ async function main() {
     );
     await page.locator('#certificates').screenshot({ path: path.join(SCRATCH, 'certificates-real-desktop.png') });
 
+    // Check unified EN CV button labels & LSP DMI non-breaking space
+    const headerCvLabelEn = (await page.locator('#header-cv-btn').innerText()).trim().toUpperCase();
+    const footerCvLabelEn = (await page.locator('#footer-cv-btn').innerText()).trim().toUpperCase();
+    check(headerCvLabelEn === 'RESUME / CV' && footerCvLabelEn === 'RESUME / CV', `EN CV buttons unified as RESUME / CV (header="${headerCvLabelEn}", footer="${footerCvLabelEn}")`);
+    const lspNbspOk = await page.evaluate(() => {
+      const meta = document.querySelector('[data-i18n="certificates.meta"]')?.textContent || '';
+      const issuers = Array.from(document.querySelectorAll('#certificates-grid .cert-issuer')).map((p) => p.textContent || '');
+      const lspIssuer = issuers.find((t) => t.includes('DMI')) || '';
+      return meta.includes('LSP\u00A0DMI') && lspIssuer.includes('LSP\u00A0DMI');
+    });
+    check(lspNbspOk, 'LSP DMI uses non-breaking space in certificates meta & card issuer');
+
     // Open portrait IHG Academy certificate in reused #lightbox-modal
     await page.locator('#certificates-grid .cert-card').first().click();
     await page.waitForTimeout(260);
     check(await page.locator('#lightbox-modal[open]').isVisible(), 'IHG Academy cert click opens #lightbox-modal');
     const lbFit = await page.evaluate(() => {
+      const body = document.querySelector('.lightbox-body');
       const img = document.querySelector('#lightbox-img');
-      return { fit: img ? getComputedStyle(img).objectFit : '', w: img?.naturalWidth || 0, h: img?.naturalHeight || 0 };
+      return {
+        fit: img ? getComputedStyle(img).objectFit : '',
+        w: img?.naturalWidth || 0,
+        h: img?.naturalHeight || 0,
+        filter: img ? getComputedStyle(img).filter : '',
+        opacity: img ? getComputedStyle(img).opacity : '',
+        isLoaded: Boolean(img?.classList.contains('is-loaded')),
+        minH: body ? parseFloat(getComputedStyle(body).minHeight) : 0,
+      };
     });
-    check(lbFit.fit === 'contain' && lbFit.h > lbFit.w, `Lightbox displays portrait IHG cert uncropped (${JSON.stringify(lbFit)})`);
+    check(
+      lbFit.fit === 'contain' && lbFit.h > lbFit.w && lbFit.filter === 'none' && lbFit.isLoaded && lbFit.minH >= 260,
+      `Lightbox displays portrait IHG cert uncropped with smooth loaded state (${JSON.stringify(lbFit)})`
+    );
     await page.screenshot({ path: path.join(SCRATCH, 'lightbox-ihg-portrait.png') });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
@@ -327,12 +356,27 @@ async function main() {
     const hobbyPanelLabelledBy = await page.locator('#hobby-panel').getAttribute('aria-labelledby');
     check(hobbyPanelLabelledBy === 'hobby-tab-sitwithme', `Hobby panel aria-labelledby tracks active tab (got "${hobbyPanelLabelledBy}")`);
 
-    // Ensure all images loaded & switch to Pasraman for clean shots
+    // Ensure all images loaded & switch to Pasraman for EN single-row button + App Preview checks
     await page.locator('[data-hobby-tab="pasraman"]').click();
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(180);
+    const pasramanEn = await page.evaluate(() => {
+      const links = Array.from(document.querySelectorAll('#hobby-panel .hobby-links-row a'));
+      const firstTop = links[0]?.getBoundingClientRect().top ?? 0;
+      const singleRow = links.length === 4 && links.every((a) => Math.abs(a.getBoundingClientRect().top - firstTop) <= 2);
+      const label = document.querySelector('#hobby-panel .demo-gallery-label')?.textContent?.trim() || '';
+      const imgSrc = document.querySelector('#hobby-panel #demo-zoom-btn img')?.getAttribute('src') || '';
+      const hasIdText = /Pratinjau Aplikasi/i.test(document.querySelector('#hobby-panel')?.innerText || '');
+      return { singleRow, count: links.length, label, imgSrc, hasIdText, tops: links.map((a) => Math.round(a.getBoundingClientRect().top)) };
+    });
+    check(pasramanEn.singleRow, `Pasraman EN 4 action buttons align in 1 row (${JSON.stringify(pasramanEn)})`);
+    check(
+      pasramanEn.label.toUpperCase() === 'APP PREVIEW' && pasramanEn.imgSrc.includes('demo-pasraman-1-en.webp') && !pasramanEn.hasIdText,
+      `Pasraman EN gallery uses "App Preview" label & EN image (${JSON.stringify(pasramanEn)})`
+    );
+    await page.locator('#hobbies').screenshot({ path: path.join(SCRATCH, 'hobbies-pasraman-en-finish.png') });
     check((await waitAllImages(page)).length === 0, 'Desktop Light zero broken images');
 
-    // Toggle to ID mode and verify translations + PDF sync + ARIA labels
+    // Toggle to ID mode and verify translations + PDF sync + ID CV modal topbar single row
     await page.locator('#lang-toggle').click();
     await page.waitForTimeout(300);
     const idNavTexts = await page.evaluate(() =>
@@ -344,10 +388,39 @@ async function main() {
     );
     const idHobbyAria = await page.locator('#hobby-tabs').getAttribute('aria-label');
     check(idHobbyAria === 'Proyek Hobi', `ARIA labels localized in ID mode (got "${idHobbyAria}")`);
+    const pasramanId = await page.evaluate(() => ({
+      label: document.querySelector('#hobby-panel .demo-gallery-label')?.textContent?.trim() || '',
+      imgSrc: document.querySelector('#hobby-panel #demo-zoom-btn img')?.getAttribute('src') || '',
+    }));
     check(
-      (await page.locator('#cv-download-link').getAttribute('href')) === './assets/CV-I-Gede-Aryandita-Praftian-ID.pdf',
-      'ID mode links Hospitality download to Indonesian PDF'
+      pasramanId.label.toUpperCase() === 'PRATINJAU APLIKASI' && pasramanId.imgSrc.endsWith('demo-pasraman-1.webp'),
+      `Pasraman ID gallery switches to "Pratinjau Aplikasi" & ID image (${JSON.stringify(pasramanId)})`
     );
+    const headerCvLabelId = (await page.locator('#header-cv-btn').innerText()).trim().toUpperCase();
+    const footerCvLabelId = (await page.locator('#footer-cv-btn').innerText()).trim().toUpperCase();
+    check(headerCvLabelId === 'LIHAT CV' && footerCvLabelId === 'LIHAT CV', `ID CV buttons unified as LIHAT CV (header="${headerCvLabelId}", footer="${footerCvLabelId}")`);
+
+    // Open #cv-modal in ID mode to verify header action buttons sit in 1 row & label is UNDUH PDF (ID)
+    await page.locator('#header-cv-btn').click();
+    await page.waitForTimeout(260);
+    const cvIdTopbar = await page.evaluate(() => {
+      const btns = Array.from(document.querySelectorAll('#cv-modal .cv-topbar-actions > a, #cv-modal .cv-topbar-actions > button')).filter((el) => !el.hidden);
+      const firstTop = btns[0]?.getBoundingClientRect().top ?? 0;
+      const singleRow = btns.every((b) => Math.abs(b.getBoundingClientRect().top - firstTop) <= 2);
+      const dlText = document.querySelector('#cv-download-label')?.textContent?.trim() || '';
+      const dlHref = document.querySelector('#cv-download-link')?.getAttribute('href') || '';
+      const closeRect = document.querySelector('#cv-close-btn')?.getBoundingClientRect();
+      const topbarRect = document.querySelector('#cv-modal .modal-topbar')?.getBoundingClientRect();
+      const fitsInside = Boolean(closeRect && topbarRect && closeRect.right <= topbarRect.right + 1);
+      return { singleRow, dlText, dlHref, fitsInside, count: btns.length };
+    });
+    check(
+      cvIdTopbar.singleRow && cvIdTopbar.fitsInside && cvIdTopbar.dlText.toUpperCase() === 'UNDUH PDF (ID)' && cvIdTopbar.dlHref === './assets/CV-I-Gede-Aryandita-Praftian-ID.pdf',
+      `ID #cv-modal topbar keeps all buttons on 1 line with "UNDUH PDF (ID)" (${JSON.stringify(cvIdTopbar)})`
+    );
+    await page.screenshot({ path: path.join(SCRATCH, 'cv-modal-id-finish.png') });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
     check(
       !/SMP Negeri 3 Mengwi/i.test(await page.locator('#main-content').innerText()) &&
         (await page.locator('#highlights').innerText()).includes('Dia Sahabatku'),
@@ -414,6 +487,8 @@ async function main() {
     await page.screenshot({ path: path.join(SCRATCH, 'desktop-dark-candi.png'), fullPage: true });
     await page.locator('#certificates').scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
+    const darkCertFilter = await page.locator('#certificates-grid .cert-card img').first().evaluate((el) => getComputedStyle(el).filter);
+    check(darkCertFilter.includes('brightness(0.93)') && darkCertFilter.includes('contrast(1.03)'), `Dark mode softens certificate glare (${darkCertFilter})`);
     await page.evaluate(() => { const h = document.querySelector('.site-header'); if (h) h.style.visibility = 'hidden'; });
     await page.locator('#certificates').screenshot({ path: path.join(SCRATCH, 'certificates-candi-dark.png') });
     await page.evaluate(() => { const h = document.querySelector('.site-header'); if (h) h.style.visibility = ''; });

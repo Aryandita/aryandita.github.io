@@ -694,11 +694,13 @@ class PortfolioApp {
     if (current.demos && current.demos.length) {
       const idx = (this.demoIndexMap[current.id] ?? 0) % current.demos.length;
       const demo = current.demos[idx];
+      const demoSrc = this.i18n.pick(demo.src);
       const warmClass = current.demoBg === 'warm' ? 'is-warm' : '';
       rightColumnHtml = `
         <div class="demo-gallery" aria-label="${escapeHtml(this.i18n.t('hobbies.demoLabel'))}">
-          <button type="button" class="demo-stage-btn ${warmClass}" id="demo-zoom-btn" data-zoom-src="${escapeHtml(demo.src)}" data-zoom-cap="${escapeHtml(this.i18n.pick(demo.caption))}">
-            <img src="${escapeHtml(demo.src)}" alt="${escapeHtml(current.title)}: ${escapeHtml(this.i18n.pick(demo.label))}" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
+          <div class="demo-gallery-label">${escapeHtml(this.i18n.t('hobbies.demoLabel'))}</div>
+          <button type="button" class="demo-stage-btn ${warmClass}" id="demo-zoom-btn" data-zoom-src="${escapeHtml(demoSrc)}" data-zoom-cap="${escapeHtml(this.i18n.pick(demo.caption))}">
+            <img src="${escapeHtml(demoSrc)}" alt="${escapeHtml(current.title)}: ${escapeHtml(this.i18n.pick(demo.label))}" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
           </button>
           <div class="demo-bar">
             <p class="demo-caption"><strong>${idx + 1}/${current.demos.length} · ${escapeHtml(this.i18n.pick(demo.label))}:</strong> ${escapeHtml(this.i18n.pick(demo.caption))}</p>
@@ -712,7 +714,7 @@ class PortfolioApp {
               .map(
                 (d, i) => `
                 <button type="button" class="demo-thumb ${warmClass} ${i === idx ? 'is-active' : ''}" data-demo-idx="${i}" aria-label="${escapeHtml(this.i18n.pick(d.label))}">
-                  <img src="${escapeHtml(d.src)}" alt="" loading="lazy" decoding="async">
+                  <img src="${escapeHtml(this.i18n.pick(d.src))}" alt="" loading="lazy" decoding="async">
                 </button>
               `
               )
@@ -779,6 +781,7 @@ class PortfolioApp {
       const idx = ((nextIdx % len) + len) % len;
       this.demoIndexMap[current.id] = idx;
       const demo = current.demos[idx];
+      const demoSrc = this.i18n.pick(demo.src);
       const capText = this.i18n.pick(demo.caption);
       const lblText = this.i18n.pick(demo.label);
 
@@ -786,11 +789,11 @@ class PortfolioApp {
       const stageImg = stageBtn ? stageBtn.querySelector('img') : null;
       const capEl = panelEl.querySelector('.demo-caption');
       if (stageBtn) {
-        stageBtn.setAttribute('data-zoom-src', demo.src);
+        stageBtn.setAttribute('data-zoom-src', demoSrc);
         stageBtn.setAttribute('data-zoom-cap', capText);
       }
       if (stageImg) {
-        stageImg.src = demo.src;
+        stageImg.src = demoSrc;
         stageImg.alt = `${current.title}: ${lblText}`;
       }
       if (capEl) {
@@ -962,7 +965,10 @@ class PortfolioApp {
     });
     dialog.addEventListener('close', () => {
       const img = document.getElementById('lightbox-img');
-      if (img) img.removeAttribute('src');
+      if (img) {
+        img.classList.remove('is-loaded');
+        img.removeAttribute('src');
+      }
       if (this.animations) this.animations.resumeScroll();
       if (this.lastFocusedTrigger && typeof this.lastFocusedTrigger.focus === 'function') {
         this.lastFocusedTrigger.focus();
@@ -977,8 +983,19 @@ class PortfolioApp {
     const cap = document.getElementById('lightbox-caption');
     if (!dialog || !img || !src || dialog.open) return;
     this.lastFocusedTrigger = triggerEl || document.activeElement;
+    img.classList.remove('is-loaded');
+    const markLoaded = () => {
+      if (img.getAttribute('src') === src) {
+        img.classList.add('is-loaded');
+      }
+    };
+    img.onload = markLoaded;
+    img.onerror = markLoaded;
     img.src = src;
     img.alt = caption || 'Screenshot preview';
+    if (img.complete && img.naturalWidth > 0) {
+      window.requestAnimationFrame(markLoaded);
+    }
     if (cap) cap.textContent = caption || '';
     if (this.animations) this.animations.pauseScroll();
     if (typeof dialog.showModal === 'function') {
@@ -1097,17 +1114,17 @@ class PortfolioApp {
         </div>
       </div>`;
 
-    const linkedinDisplay = cv.linkedinDisplay || 'linkedin.com/in/aryandita-praftian-00032732a';
+    const linkedinPrintDisplay = cv.linkedinDisplay || 'linkedin.com/in/aryandita-praftian-00032732a';
     const availabilityHtml = isAts && cv.availability
       ? `<p class="cv-availability">${escapeHtml(cv.availability)}</p>`
       : '';
 
-    const sheetHtml = `
+    const buildSheetHtml = (headingId, linkedinText) => `
       <div class="cv-header">
         <div class="cv-header-main">
-          <h2 id="cv-modal-title" class="cv-name">${escapeHtml(meta.name)}</h2>
+          <h2 ${headingId ? `id="${headingId}"` : ''} class="cv-name">${escapeHtml(meta.name)}</h2>
           <p class="cv-headline">${escapeHtml(cv.headline)}</p>
-          <p class="cv-contact-line">${escapeHtml(cv.location)} · <a href="mailto:${escapeHtml(meta.email)}">${escapeHtml(meta.email)}</a> · <a href="https://${escapeHtml(meta.domain)}" target="_blank" rel="noopener noreferrer">${escapeHtml(meta.domain)}</a> · <a href="${escapeHtml(meta.links.linkedin)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkedinDisplay)}</a></p>
+          <p class="cv-contact-line">${escapeHtml(cv.location)} · <a href="mailto:${escapeHtml(meta.email)}">${escapeHtml(meta.email)}</a> · <a href="https://${escapeHtml(meta.domain)}" target="_blank" rel="noopener noreferrer">${escapeHtml(meta.domain)}</a> · <a href="${escapeHtml(meta.links.linkedin)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkedinText)}</a></p>
           ${availabilityHtml}
         </div>
         ${avatarHtml}
@@ -1136,10 +1153,10 @@ class PortfolioApp {
     if (modalSheet) {
       modalSheet.classList.toggle('is-ats', isAts);
       modalSheet.setAttribute('data-cv-mode', this.activeCvMode);
-      modalSheet.innerHTML = sheetHtml;
+      modalSheet.innerHTML = buildSheetHtml('cv-modal-title', 'LinkedIn ↗');
     }
     if (printResume) {
-      printResume.innerHTML = `<div class="cv-sheet ${isAts ? 'is-ats' : ''}">${sheetHtml.replace('id="cv-modal-title"', '')}</div>`;
+      printResume.innerHTML = `<div class="cv-sheet ${isAts ? 'is-ats' : ''}">${buildSheetHtml('', linkedinPrintDisplay)}</div>`;
     }
   }
 

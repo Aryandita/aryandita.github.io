@@ -188,7 +188,7 @@ img {
   top: 0;
   left: 0;
   z-index: 60;
-  height: 2px;
+  height: 3px;
   width: 100%;
   background: var(--clay);
   transform-origin: left center;
@@ -1301,7 +1301,16 @@ img {
   display: block;
   border-radius: 2px;
   box-shadow: 0 3px 10px rgba(20, 19, 17, 0.18);
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+[data-theme="dark"] .cert-stage img {
+  filter: brightness(0.93) contrast(1.03);
+}
+
+[data-theme="dark"] .cert-card:hover .cert-stage img,
+[data-theme="dark"] .cert-card:focus-visible .cert-stage img {
+  filter: none;
 }
 
 .cert-card:hover .cert-stage img,
@@ -1369,7 +1378,13 @@ img {
 .hobby-links-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.36rem;
+}
+
+.hobby-links-row .stamp-btn {
+  padding: 0.48rem 0.62rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.025em;
 }
 
 /* AFTER HOURS: HOBBY FOLDER DECK WITH APP LOGOS & DEMO GALLERY */
@@ -1546,7 +1561,16 @@ img {
 /* Interactive 5-Screenshot Demo Gallery (Sit With Me) */
 .demo-gallery {
   display: grid;
-  gap: 0.65rem;
+  gap: 0.6rem;
+}
+
+.demo-gallery-label {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--clay);
 }
 
 .demo-stage-btn {
@@ -1861,27 +1885,38 @@ img {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.85rem 1.25rem;
+  gap: 0.6rem;
+  padding: 0.8rem 1.05rem;
   background: var(--linen);
   border-bottom: 1.5px solid var(--border-ink);
 }
 
 .modal-index {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.67rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--clay);
 }
 
+.cv-modal .modal-index {
+  white-space: nowrap;
+}
+
 .cv-topbar-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.34rem;
   margin-left: auto;
+  flex-shrink: 0;
+}
+
+.cv-modal .cv-topbar-actions .btn-sm {
+  padding: 0 0.56rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.025em;
 }
 
 .modal-close {
@@ -1913,11 +1948,12 @@ img {
 
 .lightbox-body {
   padding: 0.9rem;
-  background: #1a1614;
+  background: #1e1a17;
   overflow-y: auto;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: clamp(260px, 52vh, 520px);
   max-height: calc(90vh - 64px);
 }
 
@@ -1928,6 +1964,13 @@ img {
   height: auto;
   object-fit: contain;
   border-radius: 4px;
+  filter: none;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+.lightbox-body img.is-loaded {
+  opacity: 1;
 }
 
 /* Dual-Mode CV Switcher Bar */
@@ -2244,6 +2287,10 @@ html[data-motion="off"] .cert-card:hover .cert-stage::after {
   animation: none !important;
 }
 
+html[data-motion="off"] .lightbox-body img {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -2271,6 +2318,10 @@ html[data-motion="off"] .cert-card:hover .cert-stage::after {
   .back-top-btn:active,
   .cert-card:active {
     transform: none !important;
+  }
+
+  .lightbox-body img {
+    transition: none !important;
   }
 
   .cert-card:hover .cert-stage::after,
@@ -2433,6 +2484,7 @@ html[data-motion="off"] .cert-card:hover .cert-stage::after {
     grid-row: 2;
     margin-left: 0;
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .cv-modal .cv-topbar-actions .btn-sm {
