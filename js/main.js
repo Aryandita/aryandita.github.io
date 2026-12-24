@@ -62,7 +62,8 @@ function playRindikNote(freq) {
 }
 
 function bindTablistKeyboard(container, selector) {
-  if (!container) return;
+  if (!container || container.dataset.kbdBound === '1') return;
+  container.dataset.kbdBound = '1';
   container.addEventListener('keydown', (e) => {
     const tabs = Array.from(container.querySelectorAll(selector));
     const idx = tabs.indexOf(document.activeElement);
@@ -84,7 +85,8 @@ function bindTablistKeyboard(container, selector) {
 class PortfolioApp {
   constructor() {
     this.i18n = new I18nManager();
-    this.activeHobbyId = 'sitwithme';
+    this.activeHobbyId = 'pasraman';
+    this.activeCvMode = 'hospitality';
     this.demoIndexMap = { sitwithme: 0, pasraman: 0 };
     this.omAudio = null;
     this.lastFocusedTrigger = null;
@@ -111,11 +113,13 @@ class PortfolioApp {
     this.i18n.applyDomBindings();
     this.updateLangIndicators();
     this.updateMotionIndicator();
+    this.updateWhatsAppLinks();
     this.renderAll();
 
     this.i18n.onChange(() => {
       this.updateLangIndicators();
       this.updateMotionIndicator();
+      this.updateWhatsAppLinks();
       this.renderAll();
       if (this.animations) this.animations.afterLangChange();
     });
@@ -161,6 +165,25 @@ class PortfolioApp {
 
     const footerEmail = document.getElementById('footer-email-link');
     if (footerEmail) footerEmail.textContent = meta.email;
+    this.updateWhatsAppLinks();
+  }
+
+  updateWhatsAppLinks() {
+    const rawNum = String(PORTFOLIO_DATA.meta.whatsappNumber || '').replace(/\D+/g, '');
+    const msg = this.i18n.pick(PORTFOLIO_DATA.meta.whatsappPrefill) || '';
+    const href = rawNum.length >= 8 ? `https://wa.me/${rawNum}?text=${encodeURIComponent(msg)}` : '';
+
+    ['footer-whatsapp-btn', 'cv-whatsapp-link'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (href) {
+        el.href = href;
+        el.removeAttribute('hidden');
+      } else {
+        el.removeAttribute('href');
+        el.setAttribute('hidden', '');
+      }
+    });
   }
 
   bindMotionToggle() {
@@ -183,8 +206,20 @@ class PortfolioApp {
 
   updateMotionIndicator() {
     const label = document.getElementById('motion-label');
+    const btn = document.getElementById('motion-toggle');
+    const modeText = this.i18n.t(`controls.motionModes.${this.motionMode}`);
     if (label) {
-      label.textContent = this.i18n.t(`controls.motionModes.${this.motionMode}`);
+      label.textContent = modeText;
+    }
+    if (btn) {
+      btn.setAttribute('aria-label', `${modeText}: ${this.i18n.t('controls.motionToggle')}`);
+    }
+  }
+
+  updateThemeMetaColor() {
+    const meta = document.getElementById('meta-theme-color');
+    if (meta) {
+      meta.setAttribute('content', this.theme === 'dark' ? '#171513' : '#f3f1ec');
     }
   }
 
@@ -192,12 +227,14 @@ class PortfolioApp {
     const btn = document.getElementById('theme-toggle');
     if (!btn) return;
     btn.setAttribute('aria-pressed', this.theme === 'dark' ? 'true' : 'false');
+    this.updateThemeMetaColor();
     btn.addEventListener('click', () => {
       const next = this.theme === 'dark' ? 'light' : 'dark';
       runViewTransition(() => {
         this.theme = next;
         document.documentElement.dataset.theme = next;
         btn.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+        this.updateThemeMetaColor();
         try {
           window.localStorage.setItem(THEME_STORAGE_KEY, next);
         } catch {
@@ -225,11 +262,37 @@ class PortfolioApp {
     this.renderAbout();
     this.renderExperience();
     this.renderSkills();
+    this.renderConciergePicks();
     this.renderHighlights();
     this.renderEducation();
-    this.renderGallery();
+    this.renderCertificates();
     this.renderHobbies();
     this.renderCvContent();
+    this.updateFooterYear();
+  }
+
+  updateFooterYear() {
+    const el = document.querySelector('[data-i18n="footer.rights"]');
+    if (!el) return;
+    const year = String(new Date().getFullYear());
+    el.textContent = this.i18n.t('footer.rights').replace(/2026/, year);
+  }
+
+  renderConciergePicks() {
+    const grid = document.getElementById('concierge-picks-grid');
+    if (!grid) return;
+
+    grid.innerHTML = (PORTFOLIO_DATA.conciergePicks || [])
+      .map(
+        (item) => `
+        <article class="concierge-card">
+          <span class="concierge-tag">${escapeHtml(this.i18n.pick(item.tag))}</span>
+          <h3 class="concierge-title">${escapeHtml(this.i18n.pick(item.title))}</h3>
+          <p class="concierge-desc">${escapeHtml(this.i18n.pick(item.desc))}</p>
+        </article>
+      `
+      )
+      .join('');
   }
 
   renderRegSlip() {
@@ -283,7 +346,7 @@ class PortfolioApp {
       .map(
         (grp) => `
         <div>
-          <h4>${escapeHtml(this.i18n.pick(grp.title))}</h4>
+          <h3>${escapeHtml(this.i18n.pick(grp.title))}</h3>
           <ul>${(this.i18n.pick(grp.items) || []).map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
         </div>
       `
@@ -360,40 +423,65 @@ class PortfolioApp {
     `;
   }
 
-  renderGallery() {
-    const grid = document.getElementById('gallery-grid');
+  renderCertificates() {
+    const grid = document.getElementById('certificates-grid');
     if (!grid) return;
 
-    const items = PORTFOLIO_DATA.snapshots || [];
+    const items = PORTFOLIO_DATA.certificates || [];
+    const zoomHint = this.i18n.t('certificates.zoomHint');
+
     grid.innerHTML = items
-      .map(
-        (item) => `
-        <figure class="snapshot-card tone-${escapeHtml(item.tone || 'sand')}">
-          <div class="snapshot-stage">
-            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(this.i18n.pick(item.alt))}" loading="lazy" decoding="async">
+      .map((item) => {
+        const title = this.i18n.pick(item.title);
+        const category = this.i18n.pick(item.category);
+        const year = this.i18n.pick(item.year);
+        const caption = this.i18n.pick(item.caption);
+        return `
+        <button
+          type="button"
+          class="cert-card"
+          data-cert-full="${escapeHtml(item.full)}"
+          data-cert-caption="${escapeHtml(caption)}"
+        >
+          <div class="cert-frame">
+            <img
+              src="${escapeHtml(item.thumb)}"
+              alt="${escapeHtml(caption)}"
+              width="640"
+              height="480"
+              loading="lazy"
+              decoding="async"
+            >
           </div>
-          <figcaption class="snapshot-meta">
-            <span class="snapshot-tag">${escapeHtml(this.i18n.pick(item.tag))}</span>
-            <span class="snapshot-cap">${escapeHtml(this.i18n.pick(item.caption))}</span>
-          </figcaption>
-        </figure>
-      `
-      )
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">${escapeHtml(category)}</span>
+              <span class="cert-year tabular-nums">${escapeHtml(year)}</span>
+            </div>
+            <h3 class="cert-title">${escapeHtml(title)}</h3>
+            <p class="cert-issuer">${escapeHtml(item.issuer)}</p>
+            <span class="cert-cta">${escapeHtml(zoomHint)} ↗</span>
+          </div>
+        </button>
+      `;
+      })
       .join('');
+
+    grid.querySelectorAll('.cert-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.openLightbox(
+          btn.getAttribute('data-cert-full'),
+          btn.getAttribute('data-cert-caption'),
+          btn
+        );
+      });
+    });
   }
 
   initIntroCurtain() {
     const curtain = document.getElementById('intro-curtain');
     if (!curtain) return;
-    if (getMotionMode() === 'off') return;
-
-    const sessionKey = 'aryandita-intro-seen';
-    try {
-      if (window.sessionStorage.getItem(sessionKey) === '1') return;
-      window.sessionStorage.setItem(sessionKey, '1');
-    } catch {
-      // Proceed once if sessionStorage is unavailable
-    }
+    if (curtain.hasAttribute('hidden')) return;
 
     let dismissed = false;
     let autoTimer = null;
@@ -411,13 +499,12 @@ class PortfolioApp {
       window.setTimeout(() => {
         curtain.setAttribute('hidden', '');
         curtain.classList.remove('is-leaving');
-      }, 420);
+      }, 360);
     };
 
-    curtain.removeAttribute('hidden');
     curtain.addEventListener('click', dismiss, { once: true });
     document.addEventListener('keydown', onKeyDown);
-    autoTimer = window.setTimeout(dismiss, 1400);
+    autoTimer = window.setTimeout(dismiss, 1150);
   }
 
   bindDeskAudio() {
@@ -502,15 +589,17 @@ class PortfolioApp {
       .map((h) => {
         const isActive = h.id === current.id;
         const logoImg = h.logo
-          ? `<img src="${escapeHtml(h.logo)}" alt="" class="tab-logo" aria-hidden="true">`
+          ? `<img src="${escapeHtml(h.logo)}" alt="" class="tab-logo" loading="lazy" decoding="async" aria-hidden="true">`
           : '';
         return `
           <button
             type="button"
+            id="hobby-tab-${escapeHtml(h.id)}"
             role="tab"
             class="hobby-tab ${isActive ? 'is-active' : ''}"
             data-hobby-tab="${escapeHtml(h.id)}"
             aria-selected="${isActive ? 'true' : 'false'}"
+            aria-controls="hobby-panel"
             tabindex="${isActive ? '0' : '-1'}"
           >
             ${logoImg}
@@ -519,6 +608,8 @@ class PortfolioApp {
         `;
       })
       .join('');
+
+    panelEl.setAttribute('aria-labelledby', `hobby-tab-${current.id}`);
 
     bindTablistKeyboard(tabsEl, '.hobby-tab');
 
@@ -542,7 +633,7 @@ class PortfolioApp {
 
     const identityHtml = current.logo
       ? `<div class="hobby-identity">
-           <img src="${escapeHtml(current.logo)}" alt="${escapeHtml(current.title)} logo" class="app-logo-large">
+           <img src="${escapeHtml(current.logo)}" alt="${escapeHtml(current.title)} logo" class="app-logo-large" loading="lazy" decoding="async">
            <div>
              <div class="hobby-eyebrow">${escapeHtml(current.year)} · ${escapeHtml(kindLabel)}</div>
              <h3 class="hobby-title">${escapeHtml(current.title)}</h3>
@@ -553,7 +644,8 @@ class PortfolioApp {
            <h3 class="hobby-title">${escapeHtml(current.title)}</h3>
          </div>`;
 
-    const factsHtml = (current.facts || []).map((f) => `<span>${escapeHtml(f)}</span>`).join('');
+    const rawFacts = Array.isArray(current.facts) ? current.facts : this.i18n.pick(current.facts) || [];
+    const factsHtml = rawFacts.map((f) => `<span>${escapeHtml(f)}</span>`).join('');
     let linkHtml = '';
     if (current.links && current.links.length) {
       linkHtml = `<div class="hobby-links-row">${current.links
@@ -587,7 +679,7 @@ class PortfolioApp {
       rightColumnHtml = `
         <div class="demo-gallery" aria-label="${escapeHtml(this.i18n.t('hobbies.demoLabel'))}">
           <button type="button" class="demo-stage-btn ${warmClass}" id="demo-zoom-btn" data-zoom-src="${escapeHtml(demo.src)}" data-zoom-cap="${escapeHtml(this.i18n.pick(demo.caption))}">
-            <img src="${escapeHtml(demo.src)}" alt="${escapeHtml(current.title)}: ${escapeHtml(this.i18n.pick(demo.label))}" loading="lazy" decoding="async">
+            <img src="${escapeHtml(demo.src)}" alt="${escapeHtml(current.title)}: ${escapeHtml(this.i18n.pick(demo.label))}" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
           </button>
           <div class="demo-bar">
             <p class="demo-caption"><strong>${idx + 1}/${current.demos.length} · ${escapeHtml(this.i18n.pick(demo.label))}:</strong> ${escapeHtml(this.i18n.pick(demo.caption))}</p>
@@ -596,7 +688,7 @@ class PortfolioApp {
               <button type="button" id="demo-next">${escapeHtml(this.i18n.t('hobbies.nextBtn'))}</button>
             </div>
           </div>
-          <div class="demo-thumbs" style="--thumb-cols:${current.demos.length}" role="group" aria-label="Demo screenshots">
+          <div class="demo-thumbs" style="--thumb-cols:${current.demos.length}" role="group" aria-label="${escapeHtml(this.i18n.t('aria.demoThumbs'))}">
             ${current.demos
               .map(
                 (d, i) => `
@@ -613,7 +705,7 @@ class PortfolioApp {
     } else if (current.logo && current.id === 'naura-v2') {
       rightColumnHtml = `
         <div class="logo-showcase-card">
-          <img src="${escapeHtml(current.logo)}" alt="${escapeHtml(current.title)} avatar">
+          <img src="${escapeHtml(current.logo)}" alt="${escapeHtml(current.title)} avatar" loading="lazy" decoding="async">
           <p>${escapeHtml(this.i18n.t('hobbies.nauraNote'))}</p>
         </div>
       `;
@@ -624,9 +716,9 @@ class PortfolioApp {
             .map(
               (v) => `
               <div class="volume-row">
-                <div class="volume-row-tag">${escapeHtml(v.vol)}</div>
+                <div class="volume-row-tag">${escapeHtml(this.i18n.pick(v.vol))}</div>
                 <div class="volume-row-title">${escapeHtml(v.title)}</div>
-                <div class="volume-row-meta">${escapeHtml(v.detail)}</div>
+                <div class="volume-row-meta">${escapeHtml(this.i18n.pick(v.detail))}</div>
               </div>
             `
             )
@@ -652,10 +744,37 @@ class PortfolioApp {
       btn.addEventListener('click', () => playRindikNote(Number(btn.getAttribute('data-freq'))));
     });
 
+    const updateDemoSlide = (nextIdx) => {
+      if (!current.demos || !current.demos.length) return;
+      const len = current.demos.length;
+      const idx = ((nextIdx % len) + len) % len;
+      this.demoIndexMap[current.id] = idx;
+      const demo = current.demos[idx];
+      const capText = this.i18n.pick(demo.caption);
+      const lblText = this.i18n.pick(demo.label);
+
+      const stageBtn = panelEl.querySelector('#demo-zoom-btn');
+      const stageImg = stageBtn ? stageBtn.querySelector('img') : null;
+      const capEl = panelEl.querySelector('.demo-caption');
+      if (stageBtn) {
+        stageBtn.setAttribute('data-zoom-src', demo.src);
+        stageBtn.setAttribute('data-zoom-cap', capText);
+      }
+      if (stageImg) {
+        stageImg.src = demo.src;
+        stageImg.alt = `${current.title}: ${lblText}`;
+      }
+      if (capEl) {
+        capEl.innerHTML = `<strong>${idx + 1}/${len} · ${escapeHtml(lblText)}:</strong> ${escapeHtml(capText)}`;
+      }
+      panelEl.querySelectorAll('[data-demo-idx]').forEach((thumb) => {
+        thumb.classList.toggle('is-active', Number(thumb.getAttribute('data-demo-idx')) === idx);
+      });
+    };
+
     panelEl.querySelectorAll('[data-demo-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        this.demoIndexMap[current.id] = Number(btn.getAttribute('data-demo-idx'));
-        this.renderHobbies(false);
+        updateDemoSlide(Number(btn.getAttribute('data-demo-idx')));
       });
     });
 
@@ -663,16 +782,12 @@ class PortfolioApp {
     const nextBtn = panelEl.querySelector('#demo-next');
     if (prevBtn && current.demos) {
       prevBtn.addEventListener('click', () => {
-        const len = current.demos.length;
-        this.demoIndexMap[current.id] = ((this.demoIndexMap[current.id] ?? 0) - 1 + len) % len;
-        this.renderHobbies(false);
+        updateDemoSlide((this.demoIndexMap[current.id] ?? 0) - 1);
       });
     }
     if (nextBtn && current.demos) {
       nextBtn.addEventListener('click', () => {
-        const len = current.demos.length;
-        this.demoIndexMap[current.id] = ((this.demoIndexMap[current.id] ?? 0) + 1) % len;
-        this.renderHobbies(false);
+        updateDemoSlide((this.demoIndexMap[current.id] ?? 0) + 1);
       });
     }
 
@@ -686,24 +801,54 @@ class PortfolioApp {
         );
       });
     }
-
-    if (this.animations) {
-      this.animations.bindDynamicInteractions(tabsEl);
-      this.animations.bindDynamicInteractions(panelEl);
-    }
   }
 
   bindCvModal() {
     const dialog = document.getElementById('cv-modal');
     const closeBtn = document.getElementById('cv-close-btn');
     const printBtn = document.getElementById('cv-print-btn');
+    const modeTabs = document.getElementById('cv-mode-tabs');
 
-    document.querySelectorAll('[data-open-cv]').forEach((trigger) => {
-      trigger.addEventListener('click', () => this.openCvModal(trigger));
+    if (modeTabs) {
+      bindTablistKeyboard(modeTabs, '.cv-mode-tab');
+      modeTabs.querySelectorAll('.cv-mode-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const nextMode = tab.getAttribute('data-cv-mode') === 'ats' ? 'ats' : 'hospitality';
+          if (nextMode === this.activeCvMode) return;
+          this.activeCvMode = nextMode;
+          this.updateCvModeTabs();
+          this.renderCvContent();
+        });
+      });
+    }
+
+    window.addEventListener('beforeprint', () => {
+      this.renderCvContent();
+    });
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.target instanceof Element ? e.target.closest('[data-open-cv]') : null;
+      if (!trigger) return;
+      e.preventDefault();
+      if (trigger.id === 'mobile-cv-btn') {
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const drawer = document.getElementById('mobile-drawer');
+        if (menuBtn && drawer) {
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.setAttribute('aria-label', this.i18n.t('nav.menuOpen'));
+          drawer.setAttribute('hidden', '');
+        }
+        this.openCvModal(menuBtn || trigger);
+        return;
+      }
+      this.openCvModal(trigger);
     });
 
     if (closeBtn && dialog) {
-      closeBtn.addEventListener('click', () => dialog.close());
+      closeBtn.addEventListener('click', () => {
+        if (dialog.open && typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+      });
     }
     if (printBtn) {
       printBtn.addEventListener('click', () => {
@@ -712,8 +857,23 @@ class PortfolioApp {
       });
     }
     if (dialog) {
+      let startedOnBackdrop = false;
+      const isOutsideShell = (e) => {
+        if (e.target === dialog) return true;
+        if (e.clientX === 0 && e.clientY === 0) return false;
+        const shell = dialog.querySelector('.modal-shell');
+        if (!shell) return false;
+        const rect = shell.getBoundingClientRect();
+        return e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+      };
+      dialog.addEventListener('pointerdown', (e) => {
+        startedOnBackdrop = isOutsideShell(e);
+      });
       dialog.addEventListener('click', (e) => {
-        if (e.target === dialog) dialog.close();
+        if (startedOnBackdrop && isOutsideShell(e)) {
+          dialog.close();
+        }
+        startedOnBackdrop = false;
       });
       dialog.addEventListener('close', () => {
         if (this.animations) this.animations.resumeScroll();
@@ -727,11 +887,19 @@ class PortfolioApp {
 
   openCvModal(triggerEl) {
     const dialog = document.getElementById('cv-modal');
-    if (!dialog) return;
+    if (!dialog || dialog.open) return;
     this.lastFocusedTrigger = triggerEl || document.activeElement;
     this.renderCvContent();
     if (this.animations) this.animations.pauseScroll();
-    dialog.showModal();
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    const closeBtn = document.getElementById('cv-close-btn');
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      closeBtn.focus({ preventScroll: true });
+    }
     if (this.animations) this.animations.animateModalOpen(dialog);
   }
 
@@ -739,11 +907,33 @@ class PortfolioApp {
     const dialog = document.getElementById('lightbox-modal');
     const closeBtn = document.getElementById('lightbox-close-btn');
     if (!dialog) return;
-    if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        if (dialog.open && typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+      });
+    }
+    let startedOnBackdrop = false;
+    const isOutsideShell = (e) => {
+      if (e.target === dialog) return true;
+      if (e.clientX === 0 && e.clientY === 0) return false;
+      const shell = dialog.querySelector('.modal-shell');
+      if (!shell) return false;
+      const rect = shell.getBoundingClientRect();
+      return e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+    };
+    dialog.addEventListener('pointerdown', (e) => {
+      startedOnBackdrop = isOutsideShell(e);
+    });
     dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
+      if (startedOnBackdrop && isOutsideShell(e)) {
+        dialog.close();
+      }
+      startedOnBackdrop = false;
     });
     dialog.addEventListener('close', () => {
+      const img = document.getElementById('lightbox-img');
+      if (img) img.removeAttribute('src');
       if (this.animations) this.animations.resumeScroll();
       if (this.lastFocusedTrigger && typeof this.lastFocusedTrigger.focus === 'function') {
         this.lastFocusedTrigger.focus();
@@ -756,26 +946,70 @@ class PortfolioApp {
     const dialog = document.getElementById('lightbox-modal');
     const img = document.getElementById('lightbox-img');
     const cap = document.getElementById('lightbox-caption');
-    if (!dialog || !img || !src) return;
+    if (!dialog || !img || !src || dialog.open) return;
     this.lastFocusedTrigger = triggerEl || document.activeElement;
     img.src = src;
     img.alt = caption || 'Screenshot preview';
     if (cap) cap.textContent = caption || '';
     if (this.animations) this.animations.pauseScroll();
-    dialog.showModal();
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    const closeBtn = document.getElementById('lightbox-close-btn');
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      closeBtn.focus({ preventScroll: true });
+    }
     if (this.animations) this.animations.animateModalOpen(dialog);
+  }
+
+  updateCvModeTabs() {
+    const modeTabs = document.getElementById('cv-mode-tabs');
+    const sheet = document.getElementById('cv-sheet');
+    if (modeTabs) {
+      modeTabs.querySelectorAll('.cv-mode-tab').forEach((tab) => {
+        const isActive = tab.getAttribute('data-cv-mode') === this.activeCvMode;
+        tab.classList.toggle('is-active', isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        tab.setAttribute('tabindex', isActive ? '0' : '-1');
+      });
+    }
+    if (sheet) {
+      sheet.setAttribute('aria-labelledby', this.activeCvMode === 'ats' ? 'cv-tab-ats' : 'cv-tab-hospitality');
+    }
   }
 
   renderCvContent() {
     const lang = this.i18n.getLang();
+    const isAts = this.activeCvMode === 'ats';
     const cv = PORTFOLIO_DATA.resume[lang] || PORTFOLIO_DATA.resume.en;
     const labels = PORTFOLIO_DATA.ui[lang]?.cv?.sections || PORTFOLIO_DATA.ui.en.cv.sections;
     const { meta } = PORTFOLIO_DATA;
-    const avatarSrc = meta.assets?.avatar || '';
+    const avatarSrc = !isAts ? meta.assets?.avatar || '' : '';
+
+    this.updateCvModeTabs();
+
+    const downloadLink = document.getElementById('cv-download-link');
+    const downloadLabel = document.getElementById('cv-download-label');
+    const heroDownloadLink = document.getElementById('hero-cv-download');
+    const activeHospitalityPdf = lang === 'id' ? meta.assets.cvIdPdf : meta.assets.cvPdf;
+    if (downloadLink) {
+      downloadLink.href = isAts ? meta.assets.cvAtsPdf : activeHospitalityPdf;
+    }
+    if (heroDownloadLink) {
+      heroDownloadLink.href = activeHospitalityPdf;
+    }
+    if (downloadLabel) {
+      downloadLabel.textContent = this.i18n.t(isAts ? 'cv.downloadAts' : 'cv.downloadHospitality');
+    }
 
     const expHtml = PORTFOLIO_DATA.experience
-      .map(
-        (item) => `
+      .map((item) => {
+        const bullets = (this.i18n.pick(item.responsibilities) || [])
+          .map((b) => `<li>${escapeHtml(b)}</li>`)
+          .join('');
+        return `
         <li>
           <div class="cv-item-top">
             <span>${escapeHtml(this.i18n.pick(item.role))}</span>
@@ -783,9 +1017,10 @@ class PortfolioApp {
           </div>
           <div class="cv-item-org">${escapeHtml(item.org)}</div>
           <p class="cv-item-desc">${escapeHtml(this.i18n.pick(item.summary))}</p>
+          ${bullets ? `<ul class="cv-item-bullets">${bullets}</ul>` : ''}
         </li>
-      `
-      )
+      `;
+      })
       .join('');
 
     const eduHtml = cv.education
@@ -811,12 +1046,40 @@ class PortfolioApp {
       ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(meta.name)}" class="cv-avatar" decoding="async">`
       : '';
 
+    const skillsSectionHtml = isAts
+      ? `
+      <div>
+        <h3 class="cv-section-title">${escapeHtml(labels.competencies)}</h3>
+        <ul class="cv-bullets">${compHtml}</ul>
+      </div>
+      <div>
+        <h3 class="cv-section-title">${escapeHtml(labels.languages)}</h3>
+        <ul class="cv-bullets">${langHtml}</ul>
+      </div>`
+      : `
+      <div class="cv-columns">
+        <div>
+          <h3 class="cv-section-title">${escapeHtml(labels.competencies)}</h3>
+          <ul class="cv-bullets">${compHtml}</ul>
+        </div>
+        <div>
+          <h3 class="cv-section-title">${escapeHtml(labels.languages)}</h3>
+          <ul class="cv-bullets">${langHtml}</ul>
+        </div>
+      </div>`;
+
+    const linkedinDisplay = cv.linkedinDisplay || 'linkedin.com/in/aryandita-praftian-00032732a';
+    const availabilityHtml = isAts && cv.availability
+      ? `<p class="cv-availability">${escapeHtml(cv.availability)}</p>`
+      : '';
+
     const sheetHtml = `
       <div class="cv-header">
         <div class="cv-header-main">
           <h2 id="cv-modal-title" class="cv-name">${escapeHtml(meta.name)}</h2>
           <p class="cv-headline">${escapeHtml(cv.headline)}</p>
-          <p class="cv-contact-line">${escapeHtml(cv.location)} · ${escapeHtml(meta.email)} · https://${escapeHtml(meta.domain)}</p>
+          <p class="cv-contact-line">${escapeHtml(cv.location)} · <a href="mailto:${escapeHtml(meta.email)}">${escapeHtml(meta.email)}</a> · <a href="https://${escapeHtml(meta.domain)}" target="_blank" rel="noopener noreferrer">${escapeHtml(meta.domain)}</a> · <a href="${escapeHtml(meta.links.linkedin)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkedinDisplay)}</a></p>
+          ${availabilityHtml}
         </div>
         ${avatarHtml}
       </div>
@@ -832,16 +1095,7 @@ class PortfolioApp {
         <h3 class="cv-section-title">${escapeHtml(labels.education)}</h3>
         <ul class="cv-list">${eduHtml}</ul>
       </div>
-      <div class="cv-columns">
-        <div>
-          <h3 class="cv-section-title">${escapeHtml(labels.competencies)}</h3>
-          <ul class="cv-bullets">${compHtml}</ul>
-        </div>
-        <div>
-          <h3 class="cv-section-title">${escapeHtml(labels.languages)}</h3>
-          <ul class="cv-bullets">${langHtml}</ul>
-        </div>
-      </div>
+      ${skillsSectionHtml}
       <div>
         <h3 class="cv-section-title">${escapeHtml(labels.interests)}</h3>
         <p class="cv-summary">${escapeHtml(cv.interests)}</p>
@@ -850,9 +1104,13 @@ class PortfolioApp {
 
     const modalSheet = document.getElementById('cv-sheet');
     const printResume = document.getElementById('print-resume');
-    if (modalSheet) modalSheet.innerHTML = sheetHtml;
+    if (modalSheet) {
+      modalSheet.classList.toggle('is-ats', isAts);
+      modalSheet.setAttribute('data-cv-mode', this.activeCvMode);
+      modalSheet.innerHTML = sheetHtml;
+    }
     if (printResume) {
-      printResume.innerHTML = `<div class="cv-sheet">${sheetHtml.replace('id="cv-modal-title"', '')}</div>`;
+      printResume.innerHTML = `<div class="cv-sheet ${isAts ? 'is-ats' : ''}">${sheetHtml.replace('id="cv-modal-title"', '')}</div>`;
     }
   }
 
@@ -919,17 +1177,29 @@ class PortfolioApp {
   bindMobileMenu() {
     const btn = document.getElementById('mobile-menu-btn');
     const drawer = document.getElementById('mobile-drawer');
+    const header = document.querySelector('.site-header');
+    const mainEl = document.getElementById('main-content');
     if (!btn || !drawer) return;
 
     const setOpen = (open) => {
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       btn.setAttribute('aria-label', this.i18n.t(open ? 'nav.menuClose' : 'nav.menuOpen'));
-      if (open) drawer.removeAttribute('hidden');
-      else drawer.setAttribute('hidden', '');
+      if (open) {
+        drawer.removeAttribute('hidden');
+        if (mainEl) mainEl.inert = true;
+      } else {
+        drawer.setAttribute('hidden', '');
+        if (mainEl) mainEl.inert = false;
+      }
     };
 
     btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
     drawer.querySelectorAll('a, button').forEach((item) => item.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('click', (e) => {
+      if (btn.getAttribute('aria-expanded') === 'true' && header && !header.contains(e.target)) {
+        setOpen(false);
+      }
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
         setOpen(false);
@@ -945,23 +1215,25 @@ class PortfolioApp {
 
     const update = () => {
       let timeText = 'UTC+8';
+      const now = new Date();
       try {
         const formatted = new Intl.DateTimeFormat('en-GB', {
           timeZone: PORTFOLIO_DATA.meta.timezone,
           hour: '2-digit',
           minute: '2-digit',
           hour12: false,
-        }).format(new Date());
+        }).format(now);
         timeText = `${formatted} WITA`;
       } catch {
         timeText = 'UTC+8';
       }
       if (headerStatus) headerStatus.textContent = `BADUNG, BALI · ${timeText}`;
       if (footerClock) footerClock.textContent = timeText;
+      const msUntilNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 250;
+      window.setTimeout(update, Math.max(1000, msUntilNextMinute));
     };
 
     update();
-    window.setInterval(update, 30000);
   }
 }
 

@@ -1,0 +1,19 @@
+{
+  "name": "aryandita-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Personal Front Office & Hospitality portfolio for I Gede Aryandita Praftian (aryandita.cv)",
+  "scripts": {
+    "optimize:images": "node scripts/optimize-images.mjs",
+    "build:html": "node scripts/prerender-html.mjs",
+    "build:cv": "node scripts/generate-cv-pdf.mjs",
+    "build:og": "node scripts/generate-og.mjs",
+    "verify": "node scripts/verify-site.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6"
+  }
+}

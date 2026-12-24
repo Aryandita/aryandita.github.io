@@ -12,6 +12,12 @@ export const PORTFOLIO_DATA = {
     brand: 'ARYANDITA.CV',
     domain: 'aryandita.cv',
     email: 'paryandita@gmail.com',
+    // Isi angka internasional tanpa '+' atau spasi (contoh: '6281234567890') untuk mengaktifkan tombol WhatsApp
+    whatsappNumber: '',
+    whatsappPrefill: {
+      en: 'Hello Arya, I viewed your Front Office portfolio at aryandita.cv and would like to discuss a hospitality opportunity in Bali.',
+      id: 'Halo Arya, saya melihat portofolio Front Office Anda di aryandita.cv dan ingin berdiskusi mengenai peluang kerja perhotelan di Bali.',
+    },
     timezone: 'Asia/Makassar',
     location: {
       en: 'Badung, Bali',
@@ -23,9 +29,11 @@ export const PORTFOLIO_DATA = {
       nauraRepo: 'https://github.com/Aryandita/Naura-Hoshino-V2',
     },
     assets: {
-      avatar: './assets/spotlight-portrait.png',
+      avatar: './assets/spotlight-portrait.webp',
       cvPdf: './assets/CV-I-Gede-Aryandita-Praftian.pdf',
-      ogImage: './assets/og-image.png',
+      cvAtsPdf: './assets/CV-I-Gede-Aryandita-Praftian-ATS.pdf',
+      cvIdPdf: './assets/CV-I-Gede-Aryandita-Praftian-ID.pdf',
+      ogImage: './assets/og-registration-slip.png',
       omAudio: './assets/audio/om-swastyastu.mp3',
     },
   },
@@ -40,16 +48,25 @@ export const PORTFOLIO_DATA = {
         about: '/about',
         experience: '/experience',
         skills: '/skills',
-        gallery: '/gallery',
+        certificates: '/certificates',
         hobbies: '/after-hours',
         contact: '/contact',
         resume: 'Resume / CV',
         menuOpen: 'Open navigation menu',
         menuClose: 'Close navigation menu',
       },
+      aria: {
+        preloader: 'Om Swastyastu greeting',
+        navPrimary: 'Primary Navigation',
+        navMobile: 'Mobile Navigation',
+        regSlip: 'Front Desk Registration Slip',
+        hobbyTabs: 'Hobby Projects',
+        demoThumbs: 'Demo screenshots',
+        lightbox: 'Certificate or screenshot preview',
+      },
       controls: {
         themeToggle: 'Switch between Daylight and Evening Desk theme',
-        langToggle: 'Switch language between English and Bahasa Indonesia',
+        langToggle: 'EN / ID: switch language between English and Bahasa Indonesia',
         motionToggle: 'Cycle animation level: Full, Gentle, or Off',
         motionToast: 'Motion: ',
         motionModes: {
@@ -108,6 +125,10 @@ export const PORTFOLIO_DATA = {
         meta: 'Hard Skills · Soft Skills · Languages',
         tab: 'Record · Front Office Competencies',
       },
+      conciergePicks: {
+        heading: 'Concierge Picks',
+        meta: 'Canggu & Badung · Local Desk Notes',
+      },
       highlights: {
         heading: 'Highlights & Achievements',
         meta: 'Service Continuity & Recognition',
@@ -119,9 +140,10 @@ export const PORTFOLIO_DATA = {
         eduCol: 'Formal & Vocational Education',
         credCol: 'OJT Placements & Recognition',
       },
-      gallery: {
-        heading: 'Gallery',
-        meta: 'Badung Roots · Industry Visit · School Milestones',
+      certificates: {
+        heading: 'Certificates & Awards',
+        meta: 'IHG Academy · LSP DMI · Achievements & Publications',
+        zoomHint: 'Click to inspect',
       },
       hobbies: {
         heading: 'After Hours',
@@ -135,19 +157,26 @@ export const PORTFOLIO_DATA = {
         zoomHint: 'Click screenshot to enlarge',
         writingLabel: 'Writing',
         appLabel: 'Personal App',
-        nauraNote: 'Discord community bot & updated multi-page web dashboard repository.',
+        nauraNote: 'Naura Hoshino V2 (v2.3.0) · Node.js & Discord.js bot, 29 desktop & 11 mobile dashboard pages, 6 themes, and 3D VRM mascot.',
         closeLightbox: 'Close preview',
       },
       contact: {
         note: 'For Front Office, Bellman, Concierge, or Daily Worker interviews in Bali, email is the fastest way to reach me.',
         copyBtn: 'Copy email',
+        whatsappBtn: 'WhatsApp',
         toastCopied: 'Email copied: ',
         cvBtn: 'CV / Resume',
       },
       cv: {
         eyebrow: 'Curriculum Vitae · Front Office Hospitality',
+        modeLabel: 'Choose CV format',
+        tabHospitality: 'Hospitality CV (With Photo)',
+        tabAts: 'ATS 1-Page CV (No Photo)',
         printBtn: 'Print / Save PDF',
         downloadBtn: 'Download PDF',
+        downloadHospitality: 'Download Hospitality PDF',
+        downloadAts: 'Download ATS PDF',
+        whatsappBtn: 'WhatsApp',
         linkedinBtn: 'LinkedIn',
         close: 'Close resume modal',
         sections: {
@@ -171,19 +200,28 @@ export const PORTFOLIO_DATA = {
         'Portofolio pribadi I Gede Aryandita Praftian asal Badung, Bali, Trainee Front Office berpengalaman dua kali OJT di Holiday Inn Resort Bali Canggu, disertai hobi menulis dan aplikasi pribadi.',
       skipLink: 'Langsung ke konten utama',
       nav: {
-        about: '/about',
-        experience: '/experience',
-        skills: '/skills',
-        gallery: '/gallery',
-        hobbies: '/after-hours',
-        contact: '/contact',
-        resume: 'Resume / CV',
+        about: '/tentang',
+        experience: '/pengalaman',
+        skills: '/keahlian',
+        certificates: '/sertifikat',
+        hobbies: '/di-luar-shift',
+        contact: '/kontak',
+        resume: 'Lihat CV',
         menuOpen: 'Buka menu navigasi',
         menuClose: 'Tutup menu navigasi',
       },
+      aria: {
+        preloader: 'Salam pembuka Om Swastyastu',
+        navPrimary: 'Navigasi Utama',
+        navMobile: 'Navigasi Mobile',
+        regSlip: 'Slip Registrasi Resepsionis',
+        hobbyTabs: 'Proyek Hobi',
+        demoThumbs: 'Tangkapan layar demo',
+        lightbox: 'Pratinjau sertifikat atau tangkapan layar',
+      },
       controls: {
         themeToggle: 'Ganti tema Meja Siang atau Meja Malam',
-        langToggle: 'Ganti bahasa antara English dan Bahasa Indonesia',
+        langToggle: 'EN / ID: ganti bahasa antara English dan Bahasa Indonesia',
         motionToggle: 'Ubah level animasi: Penuh, Halus, atau Mati',
         motionToast: 'Animasi: ',
         motionModes: {
@@ -242,6 +280,10 @@ export const PORTFOLIO_DATA = {
         meta: 'Hard Skill · Soft Skill · Bahasa',
         tab: 'Arsip · Kompetensi Front Office',
       },
+      conciergePicks: {
+        heading: 'Rekomendasi Concierge',
+        meta: 'Canggu & Badung · Catatan Meja Lokal',
+      },
       highlights: {
         heading: 'Pencapaian & Sorotan',
         meta: 'Konsistensi Layanan & Pencapaian',
@@ -253,9 +295,10 @@ export const PORTFOLIO_DATA = {
         eduCol: 'Pendidikan Formal & Vokasi',
         credCol: 'Penempatan OJT & Penghargaan',
       },
-      gallery: {
-        heading: 'Galeri',
-        meta: 'Akar Bali · Kunjungan Industri · Momen Sekolah',
+      certificates: {
+        heading: 'Sertifikat & Penghargaan',
+        meta: 'IHG Academy · LSP DMI · Prestasi & Publikasi',
+        zoomHint: 'Klik untuk memperbesar',
       },
       hobbies: {
         heading: 'Di Luar Shift',
@@ -269,19 +312,26 @@ export const PORTFOLIO_DATA = {
         zoomHint: 'Klik gambar untuk memperbesar',
         writingLabel: 'Tulisan',
         appLabel: 'Aplikasi Pribadi',
-        nauraNote: 'Repositori bot komunitas Discord dan pembaruan dashboard web multi-halaman.',
+        nauraNote: 'Naura Hoshino V2 (v2.3.0) · Bot Node.js & Discord.js, 29 halaman desktop & 11 halaman mobile, 6 tema tampilan, dan maskot 3D VRM.',
         closeLightbox: 'Tutup pratinjau',
       },
       contact: {
         note: 'Untuk wawancara posisi Front Office, Bellman, Concierge, atau Daily Worker di Bali, silakan hubungi langsung lewat email.',
         copyBtn: 'Salin email',
+        whatsappBtn: 'WhatsApp',
         toastCopied: 'Email tersalin: ',
-        cvBtn: 'CV / Resume',
+        cvBtn: 'Lihat CV',
       },
       cv: {
         eyebrow: 'Curriculum Vitae · Front Office Perhotelan',
+        modeLabel: 'Pilih format CV',
+        tabHospitality: 'CV Perhotelan (Dengan Foto)',
+        tabAts: 'CV ATS 1 Halaman (Tanpa Foto)',
         printBtn: 'Cetak / Simpan PDF',
         downloadBtn: 'Unduh PDF',
+        downloadHospitality: 'Unduh PDF Perhotelan (ID)',
+        downloadAts: 'Unduh PDF ATS',
+        whatsappBtn: 'WhatsApp',
         linkedinBtn: 'LinkedIn',
         close: 'Tutup jendela resume',
         sections: {
@@ -311,21 +361,21 @@ export const PORTFOLIO_DATA = {
       org: 'Holiday Inn Resort Bali Canggu · via LPK Pratama Widya Mandala',
       tone: 'sand',
       summary: {
-        en: 'Completed a 6-month LPK On-the-Job Training term at a 144-room IHG resort in Canggu, supporting daily 3-shift reception, bell desk, and concierge operations.',
-        id: 'Menuntaskan On-the-Job Training LPK selama 6 bulan di resor IHG berkapasitas 144 kamar di Canggu, mendukung operasional harian 3 shift resepsionis, bell desk, dan concierge.',
+        en: 'Completed a 6-month LPK On-the-Job Training term at a 144-room IHG resort in Canggu, supporting daily 3-shift reception, bell desk, motorbike valet, and concierge operations.',
+        id: 'Menuntaskan On-the-Job Training LPK selama 6 bulan di resor IHG berkapasitas 144 kamar di Canggu, mendukung operasional harian 3 shift resepsionis, bell desk, valet khusus sepeda motor, dan concierge.',
       },
       responsibilities: {
         en: [
-          'Greeted arriving resort guests warmly and escorted them to rooms with facility briefings',
-          'Handled guest luggage carefully during check-in, check-out, and bell desk storage',
-          'Supported 3-shift reception and concierge desk coordination with clear handovers',
-          'Assisted international and domestic guests with hotel facilities and Canggu/Bali directions',
+          'Greeted arriving resort guests warmly, handled luggage carefully during check-in/check-out, and escorted guests to rooms with facility briefings',
+          'Managed motorbike valet parking service (motorbikes only) neatly and safely at the lobby entrance',
+          'Compiled daily guest transportation recaps in Microsoft Excel to support accurate concierge records and shift handovers',
+          'Handled guest inquiries promptly via WhatsApp and email, and conducted courtesy phone calls to check guest comfort',
         ],
         id: [
-          'Menyambut tamu yang tiba dengan hangat dan mengantar ke kamar beserta pengenalan fasilitas',
-          'Menangani bagasi tamu dengan teliti saat check-in, check-out, dan penitipan bell desk',
-          'Mendukung operasional meja resepsionis dan concierge 3 shift dengan serah terima rapi',
-          'Membantu tamu domestik dan mancanegara terkait fasilitas resor serta petunjuk arah Canggu/Bali',
+          'Menyambut tamu dengan hangat, menangani bagasi secara teliti saat check-in/check-out, dan mengantar ke kamar beserta pengenalan fasilitas',
+          'Menangani layanan valet khusus sepeda motor secara tertib dan aman di area lobi resor',
+          'Membuat rekap harian transportasi tamu di Microsoft Excel untuk mendukung pencatatan concierge dan serah terima shift',
+          'Menangani pertanyaan tamu melalui WhatsApp dan email serta melakukan courtesy phone calls untuk memastikan kenyamanan tamu',
         ],
       },
     },
@@ -361,10 +411,10 @@ export const PORTFOLIO_DATA = {
 
   education: [
     {
-      period: { en: '2026 – Present', id: '2026 – Sekarang' },
+      period: { en: '2026 – Dec 2026', id: '2026 – Des 2026' },
       program: {
-        en: 'Job Training Center · Front Office',
-        id: 'Lembaga Pelatihan Kerja (LPK) · Front Office',
+        en: 'Job Training Center · Front Office (Completed)',
+        id: 'Lembaga Pelatihan Kerja (LPK) · Front Office (Selesai)',
       },
       institution: 'LPK Pratama Widya Mandala, Badung, Bali',
     },
@@ -393,16 +443,16 @@ export const PORTFOLIO_DATA = {
         en: [
           'Front Office SOPs & check-in / check-out support',
           'Basic hotel Front Office systems (Opera PMS familiarity)',
-          'Bellman duties, luggage tagging & room escorting',
-          'Guest information, local directions & concierge support',
-          'Microsoft Office (Word, Excel, PowerPoint)',
+          'Bellman duties, luggage tagging, room escorting & motorbike valet',
+          'Guest inquiries via WhatsApp, email & courtesy phone calls',
+          'Daily guest transportation recap in Microsoft Excel (plus Word & PowerPoint)',
         ],
         id: [
           'SOP Front Office & dukungan check-in / check-out',
           'Dasar sistem Front Office hotel (pengenalan Opera PMS)',
-          'Tugas Bellman, pelabelan bagasi & pengantaran kamar',
-          'Informasi fasilitas, arah lokal & dukungan concierge',
-          'Microsoft Office (Word, Excel, PowerPoint)',
+          'Tugas Bellman, pelabelan bagasi, pengantaran kamar & valet khusus sepeda motor',
+          'Penanganan pertanyaan tamu via WhatsApp, email & courtesy phone calls',
+          'Rekap harian transportasi tamu di Microsoft Excel (serta Word & PowerPoint)',
         ],
       },
     },
@@ -438,6 +488,53 @@ export const PORTFOLIO_DATA = {
           'Basa Bali (Penutur asli · pemahaman budaya lokal)',
           'Bahasa Inggris (Menengah · sapaan tamu, arah & informasi menginap)',
         ],
+      },
+    },
+  ],
+
+  conciergePicks: [
+    {
+      tag: { en: '01 · Airport & Traffic', id: '01 · Bandara & Lalu Lintas' },
+      title: {
+        en: 'Airport & Traffic Timing',
+        id: 'Waktu Tempuh & Bandara',
+      },
+      desc: {
+        en: 'Leave Canggu 3–3.5 hrs before domestic flights (4 hrs international). Sunset Road and Kerobokan tighten between 15:00–19:30; departures before 07:30 usually clear in ~50–60 minutes.',
+        id: 'Sarankan tamu berangkat dari Canggu 3–3,5 jam sebelum penerbangan domestik (4 jam internasional). Sunset Road dan Kerobokan padat pukul 15.00–19.30; sebelum 07.30 biasanya ~50–60 menit.',
+      },
+    },
+    {
+      tag: { en: '02 · Remote Work', id: '02 · Kerja Jarak Jauh' },
+      title: {
+        en: 'Quiet Work & Coffee',
+        id: 'Kerja Tenang & Kopi',
+      },
+      desc: {
+        en: 'For guests taking morning calls, point them toward calmer cafés with steady Wi-Fi along Pererenan, Seseh, and Berawa side lanes between 08:00–11:30 instead of busy Batu Bolong.',
+        id: 'Bagi tamu yang bekerja atau rapat pagi, arahkan ke kafe tenang ber-Wi-Fi stabil di jalur dalam Pererenan, Seseh, dan Berawa pukul 08.00–11.30 agar terhindar dari keramaian Batu Bolong.',
+      },
+    },
+    {
+      tag: { en: '03 · Golden Hour', id: '03 · Sore Hari' },
+      title: {
+        en: 'Sunset Beyond the Crowd',
+        id: 'Senja Lebih Santai',
+      },
+      desc: {
+        en: 'When Batu Bolong and Echo Beach peak near dusk, suggest Pererenan Beach, Cemagi, or Seseh around 17:30 for wider ocean horizons and a calmer late-afternoon pace.',
+        id: 'Saat Batu Bolong dan Echo Beach mulai penuh menjelang magrib, rekomendasikan Pantai Pererenan, Cemagi, atau Seseh sekitar 17.30 untuk pandangan laut lepas dan suasana yang lebih tenang.',
+      },
+    },
+    {
+      tag: { en: '04 · Cultural Care', id: '04 · Etika Budaya' },
+      title: {
+        en: 'Temple & Cultural Etiquette',
+        id: 'Etika & Busana Pura',
+      },
+      desc: {
+        en: 'Remind guests to wear a kamen (sarong) and selendang (waist sash) with covered shoulders, speak softly during prayers, avoid stepping over canang sari, and check entry notices.',
+        id: 'Ingatkan tamu mengenakan kamen (sarung) dan selendang dengan bahu tertutup, menjaga suara tenang saat sembahyang, tidak melangkahi canang sari, serta mematuhi papan etika pura.',
       },
     },
   ],
@@ -504,57 +601,149 @@ export const PORTFOLIO_DATA = {
     },
   ],
 
-  snapshots: [
+  certificates: [
     {
-      src: './assets/cutout-bali-adat.png',
-      tone: 'sand',
-      tag: { en: 'Roots', id: 'Akar Budaya' },
-      caption: {
-        en: 'Balinese traditional attire & Badung roots',
-        id: 'Busana adat Bali & akar budaya Badung',
+      id: 'ihg-academy-front-office-2025',
+      thumb: './assets/certificates/ihg-academy-front-office-2025-thumb.webp',
+      full: './assets/certificates/ihg-academy-front-office-2025.webp',
+      category: { en: 'IHG Academy', id: 'IHG Academy' },
+      title: {
+        en: 'Certificate of Graduation — Front Office',
+        id: 'Sertifikat Kelulusan — Front Office',
       },
-      alt: {
-        en: 'Arya in Balinese traditional attire',
-        id: 'Arya mengenakan busana adat Bali',
+      issuer: 'Holiday Inn Resort Bali Canggu (IHG)',
+      year: { en: 'Dec 2024 – Jun 2025', id: 'Des 2024 – Jun 2025' },
+      caption: {
+        en: 'IHG Academy Certificate of Graduation — Front Office, Holiday Inn Resort Bali Canggu (Dec 2024 – Jun 2025)',
+        id: 'Sertifikat Kelulusan IHG Academy — Front Office, Holiday Inn Resort Bali Canggu (Des 2024 – Jun 2025)',
       },
     },
     {
-      src: './assets/cutout-smk-visit.png',
-      tone: 'sage',
-      tag: { en: 'Hospitality', id: 'Perhotelan' },
-      caption: {
-        en: 'SMK Pratama Widya Mandala industry visit',
-        id: 'Kunjungan industri SMK Pratama Widya Mandala',
+      id: 'lsp-dmi-competency-perhotelan-2026',
+      thumb: './assets/certificates/lsp-dmi-competency-perhotelan-2026-thumb.webp',
+      full: './assets/certificates/lsp-dmi-competency-perhotelan-2026.webp',
+      category: { en: 'Competency', id: 'Kompetensi' },
+      title: {
+        en: 'Certificate of Competency in Hospitality',
+        id: 'Sertifikat Kompetensi Perhotelan',
       },
-      alt: {
-        en: 'Arya during SMK Pratama Widya Mandala hospitality visit',
-        id: 'Arya saat kunjungan industri SMK Pratama Widya Mandala',
+      issuer: 'LSP Dharma Mandala International · Competent',
+      year: { en: 'May 2026', id: 'Mei 2026' },
+      caption: {
+        en: 'Certificate of Competency in Hospitality (Competent) — LSP Dharma Mandala International, May 2026',
+        id: 'Sertifikat Kompetensi Perhotelan (Kompeten) — LSP Dharma Mandala International, Mei 2026',
       },
     },
     {
-      src: './assets/cutout-medal.png',
-      tone: 'linen',
-      tag: { en: 'Milestone', id: 'Pencapaian' },
-      caption: {
-        en: 'School milestone & achievement medal',
-        id: 'Momen penghargaan & medali sekolah',
+      id: 'lsp-dmi-daftar-kompetensi-2026',
+      thumb: './assets/certificates/lsp-dmi-daftar-kompetensi-2026-thumb.webp',
+      full: './assets/certificates/lsp-dmi-daftar-kompetensi-2026.webp',
+      category: { en: 'Competency Units', id: 'Unit Kompetensi' },
+      title: {
+        en: 'Hospitality Competency Units Breakdown',
+        id: 'Rincian Nilai Unit Kompetensi Perhotelan',
       },
-      alt: {
-        en: 'Arya holding his school achievement medal',
-        id: 'Arya memegang medali penghargaan sekolah',
+      issuer: 'Front Office 86/87/88 · Housekeeping 83/83/83 (LSP DMI)',
+      year: { en: 'May 2026', id: 'Mei 2026' },
+      caption: {
+        en: 'Hospitality Competency Units Breakdown — Front Office 86/87/88 & Housekeeping 83/83/83, LSP DMI, May 2026',
+        id: 'Daftar Nilai Unit Kompetensi Perhotelan — Front Office 86/87/88 & Housekeeping 83/83/83, LSP DMI, Mei 2026',
       },
     },
     {
-      src: './assets/cutout-casual-kuta.png',
-      tone: 'sand',
-      tag: { en: 'Off Shift', id: 'Di Luar Shift' },
-      caption: {
-        en: 'Evening break around Kuta & Badung',
-        id: 'Waktu santai sore di sekitar Kuta & Badung',
+      id: 'osp-2024-juara-harapan-1-english',
+      thumb: './assets/certificates/osp-2024-juara-harapan-1-english-thumb.webp',
+      full: './assets/certificates/osp-2024-juara-harapan-1-english.webp',
+      category: { en: 'English Olympiad', id: 'Olimpiade Bahasa Inggris' },
+      title: {
+        en: '1st Honorable Mention / 4th National Rank',
+        id: 'Juara Harapan 1 / Peringkat 4 Nasional',
       },
-      alt: {
-        en: 'Arya in casual shirt during an evening break',
-        id: 'Arya berbaju santai di sore hari',
+      issuer: 'National English Olympiad · Score 85 (A+), OSP 2024',
+      year: { en: 'Jul 2024', id: 'Jul 2024' },
+      caption: {
+        en: 'National English Olympiad — 1st Honorable Mention / 4th National Rank (Score 85 / A+), OSP 2024, Jul 2024',
+        id: 'Olimpiade Siswa Prestasi Nasional Bahasa Inggris — Juara Harapan 1 / Peringkat 4 Nasional (Skor 85 / A+), Jul 2024',
+      },
+    },
+    {
+      id: 'english-practice-tourism-site-2023',
+      thumb: './assets/certificates/english-practice-tourism-site-2023-thumb.webp',
+      full: './assets/certificates/english-practice-tourism-site-2023.webp',
+      category: { en: 'English Fieldwork', id: 'Praktik Inggris' },
+      title: {
+        en: 'English Practice at Tourism Site',
+        id: 'Praktik Bahasa Inggris di Daya Tarik Wisata',
+      },
+      issuer: 'Pantai Perancak, Canggu · Badung',
+      year: { en: 'Dec 2023', id: 'Des 2023' },
+      caption: {
+        en: 'English Practice at Tourism Site — Pantai Perancak, Canggu (Dec 2023)',
+        id: 'Praktik Bahasa Inggris di Daya Tarik Wisata — Pantai Perancak, Canggu (Des 2023)',
+      },
+    },
+    {
+      id: 'fire-safety-damkar-badung-2023',
+      thumb: './assets/certificates/fire-safety-damkar-badung-2023-thumb.webp',
+      full: './assets/certificates/fire-safety-damkar-badung-2023.webp',
+      category: { en: 'Safety Training', id: 'Pelatihan K3' },
+      title: {
+        en: 'Fire Emergency & Safety Response Training',
+        id: 'Pelatihan Tanggap Darurat & Keselamatan Kebakaran',
+      },
+      issuer: 'Badung Fire Department (Damkar Badung)',
+      year: { en: 'Dec 2023', id: 'Des 2023' },
+      caption: {
+        en: 'Fire Emergency & Safety Response Training — Badung Fire Department (Damkar), Dec 2023',
+        id: 'Pelatihan Tanggap Darurat & Keselamatan Kebakaran — Dinas Pemadam Kebakaran Badung, Des 2023',
+      },
+    },
+    {
+      id: 'juara-1-cerpen-bulan-bahasa-bali-2024',
+      thumb: './assets/certificates/juara-1-cerpen-bulan-bahasa-bali-2024-thumb.webp',
+      full: './assets/certificates/juara-1-cerpen-bulan-bahasa-bali-2024.webp',
+      category: { en: '1st Place Award', id: 'Juara 1' },
+      title: {
+        en: '1st Place Short Story Writing — Bulan Bahasa Bali',
+        id: 'Juara 1 Menulis Cerpen — Bulan Bahasa Bali',
+      },
+      issuer: 'SMK Pratama Widya Mandala Badung',
+      year: { en: 'Feb 2024', id: 'Feb 2024' },
+      caption: {
+        en: '1st Place Short Story Writing — Bulan Bahasa Bali, SMK Pratama Widya Mandala Badung (Feb 2024)',
+        id: 'Juara 1 Lomba Menulis Cerpen — Bulan Bahasa Bali, SMK Pratama Widya Mandala Badung (Feb 2024)',
+      },
+    },
+    {
+      id: 'halo-penulis-dia-sahabatku-2024',
+      thumb: './assets/certificates/halo-penulis-dia-sahabatku-2024-thumb.webp',
+      full: './assets/certificates/halo-penulis-dia-sahabatku-2024.webp',
+      category: { en: 'Publication', id: 'Publikasi' },
+      title: {
+        en: 'Selected National Anthology Author — "Dia Sahabatku"',
+        id: 'Penulis Terpilih Antologi Nasional — "Dia Sahabatku"',
+      },
+      issuer: 'Detak Pustaka & Halo Penulis',
+      year: { en: 'Mar 2024', id: 'Mar 2024' },
+      caption: {
+        en: 'Selected National Anthology Author — "Dia Sahabatku" (Detak Pustaka & Halo Penulis, Mar 2024)',
+        id: 'Penulis Terpilih Antologi Nasional — "Dia Sahabatku" (Detak Pustaka & Halo Penulis, Mar 2024)',
+      },
+    },
+    {
+      id: 'gsmb-nyalanesia-writing-2022',
+      thumb: './assets/certificates/gsmb-nyalanesia-writing-2022-thumb.webp',
+      full: './assets/certificates/gsmb-nyalanesia-writing-2022.webp',
+      category: { en: 'Writing Certificate', id: 'Sertifikat Menulis' },
+      title: {
+        en: 'Writing Competency E-Certificate — GSMB 2022',
+        id: 'E-Sertifikat Kompetensi Menulis — GSMB 2022',
+      },
+      issuer: 'Nyalanesia (Gerakan Sekolah Menulis Buku)',
+      year: { en: 'Jul 2022', id: 'Jul 2022' },
+      caption: {
+        en: 'Writing Competency E-Certificate — GSMB 2022 (Nyalanesia, Jul 2022)',
+        id: 'E-Sertifikat Kompetensi Menulis — GSMB 2022 (Nyalanesia, Jul 2022)',
       },
     },
   ],
@@ -566,13 +755,16 @@ export const PORTFOLIO_DATA = {
       shortLabel: 'Pasraman Aksara Bali',
       year: '2026 · v1.2.0',
       title: 'Pasraman Aksara Bali',
-      logo: './assets/logo-pasraman.png',
+      logo: './assets/logo-pasraman.webp',
       demoBg: 'warm',
       summary: {
-        en: 'Updated to v1.2.0 (Prada Lontar edition) as an offline-capable PWA, Android app, and Windows desktop build. Covers 18 Wreastra, 16 Gantungan, 2 Gempelan, 10 Pangangge, Sanggar Nyurat Lontar ink canvas (Tingkih, Prada Mas, Arang), 4 Kalangan Pasanggihan challenge modes, guides Bagus Sastra & Sekar Laksmi, 424 passing automated tests, and an offline Pelog Selisir Rindik synth.',
-        id: 'Diperbarui ke v1.2.0 (edisi Prada Lontar) sebagai PWA offline, aplikasi Android, dan build desktop Windows. Mencakup 18 Wreastra, 16 Gantungan, 2 Gempelan, 10 Pangangge, kanvas Sanggar Nyurat Lontar (Tingkih, Prada Mas, Arang), 4 mode Kalangan Pasanggihan, pemandu Bagus Sastra & Sekar Laksmi, 424 pengujian otomatis lulus, serta synth Rindik Pelog Selisir offline.',
+        en: 'Published at v1.2.0 (Prada Lontar edition) with Basa Bali Alus copy, built using React, Capacitor (Android/iOS), Electron Windows, and an offline Service Worker PWA. Covers 18 Wreastra, 16 Gantungan, 2 Gempelan, 10 Pangangge, the Sanggar Nyurat Lontar ink canvas (Tingkih, Prada Mas, Arang), 4 Kalangan Pasanggihan modes, guides Bagus Sastra & Sekar Laksmi, 424 passing tests, and an offline Pelog Selisir Rindik synth.',
+        id: 'Dirilis pada v1.2.0 (edisi Prada Lontar) bernuansa Basa Bali Alus, dibangun dengan React, Capacitor (Android/iOS), desktop Windows, serta PWA dengan Service Worker offline. Mencakup 18 Wreastra, 16 Gantungan, 2 Gempelan, 10 Pangangge, kanvas Sanggar Nyurat Lontar (Tingkih, Prada Mas, Arang), 4 mode Kalangan Pasanggihan, maskot pemandu Bagus Sastra & Sekar Laksmi, 424 uji otomatis lulus, serta synth Rindik Pelog Selisir offline.',
       },
-      facts: ['v1.2.0 Prada Lontar', '424 Passing Tests', 'Offline PWA · Android · Windows', 'Offline Pelog Rindik Audio'],
+      facts: {
+        en: ['v1.2.0 Prada Lontar', 'Basa Bali Alus · Capacitor', 'Offline Service Worker PWA', 'Bagus Sastra & Sekar Laksmi'],
+        id: ['v1.2.0 Prada Lontar', 'Basa Bali Alus · Capacitor', 'PWA Service Worker Offline', 'Bagus Sastra & Sekar Laksmi'],
+      },
       links: [
         { label: { en: 'Live Web App (PWA)', id: 'Buka Web App (PWA)' }, url: 'https://aryandita.cv/pasraman-aksara-bali/', primary: true },
         { label: { en: 'itch.io', id: 'itch.io' }, url: 'https://aryandita-praftian.itch.io/pasraman-aksara-bali' },
@@ -581,7 +773,7 @@ export const PORTFOLIO_DATA = {
       ],
       demos: [
         {
-          src: './assets/demo-pasraman-1.png',
+          src: './assets/demo-pasraman-1.webp',
           label: { en: 'Showcase', id: 'Ringkasan' },
           caption: {
             en: 'Prada Lontar multi-screen overview across Cakepan, Nyurat, and Pasanggihan.',
@@ -589,7 +781,7 @@ export const PORTFOLIO_DATA = {
           },
         },
         {
-          src: './assets/demo-pasraman-2.png',
+          src: './assets/demo-pasraman-2.webp',
           label: { en: 'Desktop Home', id: 'Beranda Desktop' },
           caption: {
             en: 'Desktop layout featuring Balinese script lessons, daily progress, and quick study modules.',
@@ -597,7 +789,7 @@ export const PORTFOLIO_DATA = {
           },
         },
         {
-          src: './assets/demo-pasraman-3.png',
+          src: './assets/demo-pasraman-3.webp',
           label: { en: 'Sanggar Nyurat', id: 'Sanggar Nyurat' },
           caption: {
             en: 'Interactive Lontar ink writing canvas with Tingkih, Prada Mas, and Arang brushes.',
@@ -605,7 +797,7 @@ export const PORTFOLIO_DATA = {
           },
         },
         {
-          src: './assets/demo-pasraman-4.png',
+          src: './assets/demo-pasraman-4.webp',
           label: { en: 'Mobile PWA', id: 'PWA Mobile' },
           caption: {
             en: 'Installable offline mobile view for learning 18 Wreastra, 16 Gantungan, and Basa Bali anywhere.',
@@ -627,12 +819,15 @@ export const PORTFOLIO_DATA = {
       shortLabel: 'Sit With Me',
       year: '2026 · v0.18.18',
       title: 'Sit With Me',
-      logo: './assets/logo-sitwithme.png',
+      logo: './assets/logo-sitwithme.webp',
       summary: {
         en: 'Released at v0.18.18 (~1.3 MB portable Windows x64 C# 5.0 / WinForms app, zero NuGet dependencies, 22/22 mandatory WACK MSIX checks passing). Features Nara & Raka with a 74-pose 20-layer 2D rig, 11 themed work booths plus Cafe Corner upgrades, 250+ shop items, craving buffs, 27-page Memory Album, 6 custom 2D PNG skin slots, and optional offline or BYOK AI Chat.',
         id: 'Rilis v0.18.18 (berkas portabel Windows x64 ~1,3 MB C# 5.0 / WinForms tanpa dependensi NuGet, lulus 22/22 uji wajib WACK MSIX). Menghadirkan Nara & Raka dengan rig 2D 74 pose 20 lapis, 11 meja kerja beserta Pojok Kafe, 250+ item toko, mekanik ngidam, 27 halaman Album Kenangan, 6 slot skin 2D kustom, serta obrolan offline atau AI BYOK opsional.',
       },
-      facts: ['v0.18.18 (~1.3 MB portable)', '11 Work Booths + Cafe Corner', '74-Pose Rig · 27 Album Pages', '22/22 WACK MSIX Pass'],
+      facts: {
+        en: ['v0.18.18 (~1.3 MB portable)', '11 Work Booths + Cafe Corner', '74-Pose Rig · 27 Album Pages', '22/22 WACK MSIX Pass'],
+        id: ['v0.18.18 (~1,3 MB portabel)', '11 Meja Kerja + Pojok Kafe', 'Rig 74 Pose · 27 Hal. Album', 'Lulus 22/22 Uji WACK MSIX'],
+      },
       links: [
         { label: { en: 'Play / Get on itch.io', id: 'Unduh di itch.io' }, url: 'https://aryandita-praftian.itch.io/sit-with-me', primary: true },
         { label: { en: 'Devlog 0.18.18', id: 'Devlog 0.18.18' }, url: 'https://aryandita-praftian.itch.io/sit-with-me/devlog/1879518/sit-with-me-01818-11-work-booths-auto-pet-27-page-album-stability-hardening' },
@@ -640,7 +835,7 @@ export const PORTFOLIO_DATA = {
       ],
       demos: [
         {
-          src: './assets/demo-sitwithme-1.png',
+          src: './assets/demo-sitwithme-1.webp',
           label: { en: 'Work Booths', id: 'Meja Kerja' },
           caption: {
             en: '11 themed work booths including Chef and Cafe Barista with Lv. 1–3 tool upgrades.',
@@ -648,7 +843,7 @@ export const PORTFOLIO_DATA = {
           },
         },
         {
-          src: './assets/demo-sitwithme-2.png',
+          src: './assets/demo-sitwithme-2.webp',
           label: { en: 'Care & Menu', id: 'Perawatan' },
           caption: {
             en: 'Main panel with Fullness, Hydration, Health, Mood bars, craving bubbles, and compact Quick Menu.',
@@ -656,7 +851,7 @@ export const PORTFOLIO_DATA = {
           },
         },
         {
-          src: './assets/demo-sitwithme-3.png',
+          src: './assets/demo-sitwithme-3.webp',
           label: { en: 'Themes & Shop', id: 'Tema & Toko' },
           caption: {
             en: '250+ shop items, 8 mix-and-match UI color themes, 5 button styles, and 4 icon packs.',
@@ -664,7 +859,7 @@ export const PORTFOLIO_DATA = {
           },
         },
         {
-          src: './assets/demo-sitwithme-4.png',
+          src: './assets/demo-sitwithme-4.webp',
           label: { en: 'Memory Album', id: 'Album' },
           caption: {
             en: '27-page illustrated Memories Album capturing Tea Moments and keepsakes.',
@@ -672,7 +867,7 @@ export const PORTFOLIO_DATA = {
           },
         },
         {
-          src: './assets/demo-sitwithme-5.png',
+          src: './assets/demo-sitwithme-5.webp',
           label: { en: 'Skins & Chat', id: 'Skin & Chat' },
           caption: {
             en: '6 custom 2D PNG skin slots plus optional Bring-Your-Own-Key AI Chat with Test Connection.',
@@ -685,14 +880,17 @@ export const PORTFOLIO_DATA = {
       id: 'naura-v2',
       kind: 'app',
       shortLabel: 'Naura Hoshino V2',
-      year: '2023 – 2026',
+      year: '2023 – 2026 · v2.3.0',
       title: 'Naura Hoshino V2',
-      logo: './assets/logo-naura.png',
+      logo: './assets/logo-naura.webp',
       summary: {
-        en: 'Personal Discord community bot repository on GitHub (@Aryandita), recently updated with a multi-page web dashboard, refreshed Story Mode updates, and cleaner community leaderboards.',
-        id: 'Repositori bot komunitas Discord pribadi di GitHub (@Aryandita) yang baru diperbarui dengan dashboard web multi-halaman, pembaruan Story Mode, dan papan peringkat komunitas yang lebih rapi.',
+        en: 'Version v2.3.0 built with Node.js and Discord.js as a personal Discord community bot. Paired with a multi-page web dashboard spanning 29 desktop pages and 11 mobile pages across 6 display themes, complete with Story Mode, community leaderboards, and an interactive 3D VRM mascot.',
+        id: 'Versi v2.3.0 yang dibangun dengan Node.js dan Discord.js sebagai bot komunitas Discord pribadi. Dilengkapi dasbor web multi-halaman berisi 29 halaman desktop dan 11 halaman mobile dengan 6 tema tampilan, Story Mode, papan peringkat komunitas, serta maskot 3D VRM interaktif.',
       },
-      facts: ['Discord Community Bot', 'Multi-Page Web Dashboard', 'Story Mode & Leaderboards'],
+      facts: {
+        en: ['v2.3.0 · Node.js & Discord.js', '29 Desktop & 11 Mobile Pages', '6 Display Themes', '3D VRM Mascot'],
+        id: ['v2.3.0 · Node.js & Discord.js', '29 Hal. Desktop & 11 Mobile', '6 Tema Tampilan', 'Maskot 3D VRM'],
+      },
       links: [
         { label: { en: 'View on GitHub', id: 'Lihat di GitHub' }, url: 'https://github.com/Aryandita/Naura-Hoshino-V2', primary: true },
       ],
@@ -711,11 +909,14 @@ export const PORTFOLIO_DATA = {
         en: 'Started in 6th grade and finished in 8th grade. Later revisited and edited into three clean A5 manuscripts with tables of contents: Book I Qioulet Disaster (23,433 words, 128 pages), Book II Eclipse Magic (14,892 words, 84 pages), and Book III Fractured Horizon (15,619 words, 85 pages).',
         id: 'Dimulai sejak kelas 6 SD dan tuntas di kelas 8 SMP. Disunting kembali menjadi tiga naskah A5 lengkap dengan daftar isi: Jilid I Qioulet Disaster (23.433 kata, 128 hal), Jilid II Eclipse Magic (14.892 kata, 84 hal), dan Jilid III Fractured Horizon (15.619 kata, 85 hal).',
       },
-      facts: ['Qioulet Disaster · 128p', 'Eclipse Magic · 84p', 'Fractured Horizon · 85p', '53,944 words total'],
+      facts: {
+        en: ['Qioulet Disaster · 128p', 'Eclipse Magic · 84p', 'Fractured Horizon · 85p', '53,944 words total'],
+        id: ['Qioulet Disaster · 128 hal', 'Eclipse Magic · 84 hal', 'Fractured Horizon · 85 hal', 'Total 53.944 kata'],
+      },
       volumes: [
-        { vol: 'Book I', title: 'Qioulet Disaster', detail: '23,433 words · 128 A5 pages' },
-        { vol: 'Book II', title: 'Eclipse Magic', detail: '14,892 words · 84 A5 pages' },
-        { vol: 'Book III', title: 'Fractured Horizon', detail: '15,619 words · 85 A5 pages' },
+        { vol: { en: 'Book I', id: 'Buku I' }, title: 'Qioulet Disaster', detail: { en: '23,433 words · 128 A5 pages', id: '23.433 kata · 128 halaman A5' } },
+        { vol: { en: 'Book II', id: 'Buku II' }, title: 'Eclipse Magic', detail: { en: '14,892 words · 84 A5 pages', id: '14.892 kata · 84 halaman A5' } },
+        { vol: { en: 'Book III', id: 'Buku III' }, title: 'Fractured Horizon', detail: { en: '15,619 words · 85 A5 pages', id: '15.619 kata · 85 halaman A5' } },
       ],
       link: '',
     },
@@ -733,11 +934,14 @@ export const PORTFOLIO_DATA = {
         en: "Ongoing personal drafts exploring two different moods: Nusantara agrarian fantasy set in Desa Adhill (Agni's Journey) and a quiet psychological mystery (Lisa's Journey). Previously contributed a published piece to the Halo Penulis anthology book Aku dan Pilihan Terbaikku.",
         id: "Draf cerita pribadi dengan dua suasana berbeda: fantasi agraris Nusantara di Desa Adhill (Agni's Journey) dan misteri psikologis tenang (Lisa's Journey). Sebelumnya ikut menerbitkan tulisan dalam antologi Halo Penulis berjudul Aku dan Pilihan Terbaikku.",
       },
-      facts: ["Agni's Journey (Desa Adhill)", "Lisa's Journey", 'Aku dan Pilihan Terbaikku'],
+      facts: {
+        en: ["Agni's Journey (Desa Adhill)", "Lisa's Journey", 'Aku dan Pilihan Terbaikku'],
+        id: ["Agni's Journey (Desa Adhill)", "Lisa's Journey", 'Aku dan Pilihan Terbaikku'],
+      },
       volumes: [
-        { vol: 'Draft I', title: "Agni's Journey", detail: 'Nusantara agrarian fantasy · Desa Adhill' },
-        { vol: 'Draft II', title: "Lisa's Journey", detail: 'Quiet psychological mystery' },
-        { vol: 'Published', title: 'Aku dan Pilihan Terbaikku', detail: 'Halo Penulis anthology book' },
+        { vol: { en: 'Draft I', id: 'Draf I' }, title: "Agni's Journey", detail: { en: 'Nusantara agrarian fantasy · Desa Adhill', id: 'Fantasi agraris Nusantara · Desa Adhill' } },
+        { vol: { en: 'Draft II', id: 'Draf II' }, title: "Lisa's Journey", detail: { en: 'Quiet psychological mystery', id: 'Misteri psikologis tenang' } },
+        { vol: { en: 'Published', id: 'Terbit' }, title: 'Aku dan Pilihan Terbaikku', detail: { en: 'Halo Penulis anthology book', id: 'Buku antologi Halo Penulis' } },
       ],
       link: '',
     },
@@ -746,9 +950,11 @@ export const PORTFOLIO_DATA = {
   resume: {
     en: {
       headline: 'Front Office & Guest Relations Trainee · Badung, Bali',
-      location: 'Badung, Bali, Indonesia (WITA / UTC+8)',
+      location: 'Badung, Bali, Indonesia',
+      linkedinDisplay: 'linkedin.com/in/aryandita-praftian-00032732a',
+      availability: 'Availability: Immediate (Jan 2027) · Ready for 3-Shift & Weekends · Daily Worker / Full-Time',
       summary:
-        'Hospitality Front Office trainee with two completed 6-month On-the-Job Training terms at Holiday Inn Resort Bali Canggu (144-room IHG resort). Experienced in warm guest greeting and escorting, Bellman & Concierge duties, telephone courtesy, Opera PMS basics, and disciplined 3-shift handovers. Communicates comfortably in Bahasa Indonesia, English, and Basa Bali.',
+        'Hospitality Front Office trainee with two completed 6-month On-the-Job Training terms at Holiday Inn Resort Bali Canggu (144-room IHG resort). Experienced in warm guest greeting and escorting, Bellman & Concierge duties (including motorbike valet), daily guest transportation recaps in Microsoft Excel, guest inquiries via WhatsApp and email, courtesy phone calls, Opera PMS basics, and disciplined 3-shift handovers in Bahasa Indonesia, English, and Basa Bali.',
       education: [
         {
           period: '2026 – Present',
@@ -762,34 +968,30 @@ export const PORTFOLIO_DATA = {
           institution: 'SMK Pratama Widya Mandala Badung, Bali',
           detail: 'Completed a 6-month Prakerin Front Office OJT term (Dec 2024 – Jun 2025) at Holiday Inn Resort Bali Canggu.',
         },
-        {
-          period: '2020 – 2023',
-          program: 'Junior High School',
-          institution: 'SMP Negeri 3 Mengwi, Badung, Bali',
-          detail: 'General secondary education.',
-        },
       ],
       languages: [
         { name: 'Bahasa Indonesia', level: 'Native' },
-        { name: 'English', level: 'Intermediate (Spoken & Written)' },
+        { name: 'English', level: 'Intermediate (Spoken/Written)' },
         { name: 'Basa Bali', level: 'Native' },
       ],
       competencies: [
-        'Warm Guest Greeting, Luggage Handling & Room Escort Procedures',
-        'Basic Operation of Hotel Front Office Systems & Guest Administration',
+        'Warm Guest Greeting, Luggage Handling, Room Escort & Motorbike Valet',
+        'Daily Guest Transportation Recap in Microsoft Excel (plus Word & PowerPoint)',
+        'Guest Inquiries via WhatsApp & Email, plus Courtesy Phone Calls',
         'Check-in / Check-out Support & 3-Shift Reception / Concierge Teamwork',
-        'Guest Information, Local Directions & Clear English / Indonesian Communication',
-        'Telephone Courtesy, Grooming & Hospitality SOP Standards',
-        'Microsoft Office (Word, Excel, PowerPoint) for Daily Front Office Tasks',
+        'Basic Operation of Hotel Front Office Systems (Opera PMS Familiarity)',
+        'Guest Information, Local Directions & Grooming / Hospitality SOP Standards',
       ],
       interests:
         "Personal hobbies outside work: writing fantasy fiction (Lucian's Magic Journey trilogy, Agni's & Lisa's Journey, and Halo Penulis anthology contributor) and small personal apps (Pasraman Aksara Bali v1.2.0, Sit With Me v0.18.18).",
     },
     id: {
       headline: 'Trainee Front Office & Layanan Tamu · Badung, Bali',
-      location: 'Badung, Bali, Indonesia (WITA / UTC+8)',
+      location: 'Badung, Bali, Indonesia',
+      linkedinDisplay: 'linkedin.com/in/aryandita-praftian-00032732a',
+      availability: 'Ketersediaan: Segera (Jan 2027) · Siap 3 Shift & Akhir Pekan · Daily Worker / Full-Time',
       summary:
-        'Kandidat Front Office perhotelan dengan dua periode On-the-Job Training masing-masing 6 bulan di Holiday Inn Resort Bali Canggu (resor IHG 144 kamar). Berpengalaman dalam menyambut dan mengantar tamu, tugas Bellman & Concierge, etika telepon, dasar Opera PMS, serta kesiapan kerja 3 shift menggunakan Bahasa Indonesia, Inggris, dan Basa Bali.',
+        'Kandidat Front Office perhotelan dengan dua periode On-the-Job Training masing-masing 6 bulan di Holiday Inn Resort Bali Canggu (resor IHG 144 kamar). Berpengalaman dalam menyambut dan mengantar tamu, tugas Bellman & Concierge (termasuk valet khusus sepeda motor), rekap harian transportasi tamu di Microsoft Excel, pertanyaan tamu via WhatsApp & email, courtesy phone calls, dasar Opera PMS, serta kesiapan kerja 3 shift menggunakan Bahasa Indonesia, Inggris, dan Basa Bali.',
       education: [
         {
           period: '2026 – Sekarang',
@@ -803,25 +1005,19 @@ export const PORTFOLIO_DATA = {
           institution: 'SMK Pratama Widya Mandala Badung, Bali',
           detail: 'Menuntaskan Prakerin Front Office selama 6 bulan (Des 2024 – Jun 2025) di Holiday Inn Resort Bali Canggu.',
         },
-        {
-          period: '2020 – 2023',
-          program: 'Sekolah Menengah Pertama (SMP)',
-          institution: 'SMP Negeri 3 Mengwi, Badung, Bali',
-          detail: 'Pendidikan menengah pertama.',
-        },
       ],
       languages: [
         { name: 'Bahasa Indonesia', level: 'Penutur Asli' },
-        { name: 'Bahasa Inggris', level: 'Menengah (Lisan & Tulisan)' },
+        { name: 'Bahasa Inggris', level: 'Menengah (Lisan/Tulisan)' },
         { name: 'Basa Bali', level: 'Penutur Asli' },
       ],
       competencies: [
-        'Penyambutan Tamu, Penanganan Bagasi & Prosedur Pengantaran ke Kamar',
-        'Pengoperasian Dasar Sistem Front Office Hotel & Administrasi Tamu',
+        'Penyambutan Tamu, Penanganan Bagasi, Pengantaran Kamar & Valet Khusus Sepeda Motor',
+        'Rekap Harian Transportasi Tamu di Microsoft Excel (serta Word & PowerPoint)',
+        'Penanganan Pertanyaan Tamu via WhatsApp & Email serta Courtesy Phone Calls',
         'Dukungan Check-in / Check-out & Kerja Sama Tim Resepsionis / Concierge 3 Shift',
-        'Informasi Fasilitas Hotel, Petunjuk Arah Lokal & Komunikasi Jelas (ID / EN / Bali)',
-        'Etika Telepon, Standar Grooming & Kedisiplinan SOP Perhotelan',
-        'Microsoft Office (Word, Excel, PowerPoint) untuk Tugas Harian Front Office',
+        'Pengoperasian Dasar Sistem Front Office Hotel (Pengenalan Opera PMS)',
+        'Informasi Fasilitas Hotel, Petunjuk Arah Lokal & Standar Grooming / SOP Perhotelan',
       ],
       interests:
         "Hobi di waktu luang: menulis cerita fantasi (trilogi Lucian's Magic Journey, Agni's & Lisa's Journey, dan kontributor antologi Halo Penulis) serta aplikasi pribadi (Pasraman Aksara Bali v1.2.0, Sit With Me v0.18.18).",

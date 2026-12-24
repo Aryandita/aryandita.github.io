@@ -6,32 +6,33 @@
   <title>I Gede Aryandita Praftian · Front Office &amp; Hospitality | aryandita.cv</title>
   <meta name="description" content="Personal portfolio of I Gede Aryandita Praftian from Badung, Bali, a Front Office hospitality trainee with two OJT terms at Holiday Inn Resort Bali Canggu, plus personal writing and hobby apps.">
   <meta name="author" content="I Gede Aryandita Praftian">
-  <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="meta-theme-color" content="#f3f1ec">
   <link rel="canonical" href="https://aryandita.cv/">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./assets/NotoSansBalinese-Regular.ttf" as="font" type="font/ttf" crossorigin>
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="aryandita.cv">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="id_ID">
-  <meta property="og:title" content="I Gede Aryandita Praftian · Front Office &amp; Hospitality">
-  <meta property="og:description" content="Front Office hospitality trainee in Badung, Bali with two OJT terms at Holiday Inn Resort Bali Canggu.">
+  <meta property="og:title" content="I Gede Aryandita Praftian · Front Office, Bellman &amp; Concierge | aryandita.cv">
+  <meta property="og:description" content="Front Office, Bellman &amp; Concierge trainee in Badung, Bali — two 6-month OJT terms at Holiday Inn Resort Bali Canggu.">
   <meta property="og:url" content="https://aryandita.cv/">
-  <meta property="og:image" content="https://aryandita.cv/assets/og-image.png">
+  <meta property="og:image" content="https://aryandita.cv/assets/og-registration-slip.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Portfolio graphic for I Gede Aryandita Praftian (aryandita.cv)">
+  <meta property="og:image:alt" content="Registration Slip preview card for I Gede Aryandita Praftian — Front Office, Bellman &amp; Concierge (aryandita.cv)">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="I Gede Aryandita Praftian · Front Office &amp; Hospitality">
-  <meta name="twitter:description" content="Front Office hospitality trainee from Badung, Bali, plus personal writing and hobby apps.">
-  <meta name="twitter:image" content="https://aryandita.cv/assets/og-image.png">
+  <meta name="twitter:title" content="I Gede Aryandita Praftian · Front Office, Bellman &amp; Concierge | aryandita.cv">
+  <meta name="twitter:description" content="Front Office, Bellman &amp; Concierge trainee in Badung, Bali — two 6-month OJT terms at Holiday Inn Resort Bali Canggu.">
+  <meta name="twitter:image" content="https://aryandita.cv/assets/og-registration-slip.png">
 
-  <!-- Inline Editorial SVG Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f3f1ec' stroke='%23141311' stroke-width='3'/%3E%3Cpath d='M32 14L47 49H40.4L37.2 40.8H26.8L23.6 49H17L32 14ZM32 24.4L28.8 34.8H35.2L32 24.4Z' fill='%23b94e2e'/%3E%3C/svg%3E">
+  <!-- Inline Editorial SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f3f1ec' stroke='%23141311' stroke-width='3'/%3E%3Cpath d='M32 14L47 49H40.4L37.2 40.8H26.8L23.6 49H17L32 14ZM32 24.4L28.8 34.8H35.2L32 24.4Z' fill='%23983b20'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -51,12 +52,23 @@
           "name": "I Gede Aryandita Praftian",
           "url": "https://aryandita.cv/",
           "email": "mailto:paryandita@gmail.com",
-          "image": "https://aryandita.cv/assets/spotlight-portrait.png",
+          "image": "https://aryandita.cv/assets/spotlight-portrait.webp",
           "jobTitle": "Front Office & Hospitality Trainee",
+          "description": "Front Office, Bellman & Concierge trainee in Badung, Bali with two completed 6-month OJT terms at Holiday Inn Resort Bali Canggu (IHG).",
           "homeLocation": {
             "@type": "Place",
             "name": "Badung, Bali, Indonesia"
           },
+          "alumniOf": [
+            {
+              "@type": "EducationalOrganization",
+              "name": "LPK Pratama Widya Mandala Badung"
+            },
+            {
+              "@type": "EducationalOrganization",
+              "name": "SMK Pratama Widya Mandala Badung"
+            }
+          ],
           "knowsLanguage": ["id", "en", "ban"],
           "sameAs": [
             "https://github.com/Aryandita",
@@ -67,7 +79,7 @@
     }
   </script>
 
-  <!-- Pre-paint Theme & Motion Hydration -->
+  <!-- Pre-paint Theme, Motion & Intro Curtain Hydration -->
   <script>
     (function () {
       try {
@@ -75,12 +87,22 @@
         var savedTheme = localStorage.getItem('aryandita-theme-v2');
         if (savedTheme === 'dark' || savedTheme === 'light') {
           root.dataset.theme = savedTheme;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          root.dataset.theme = 'dark';
+        }
+        var themeMeta = document.getElementById('meta-theme-color');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', root.dataset.theme === 'dark' ? '#171513' : '#f3f1ec');
         }
         var savedMotion = localStorage.getItem('aryandita-motion');
         if (savedMotion === 'full' || savedMotion === 'gentle' || savedMotion === 'off') {
           root.dataset.motion = savedMotion;
         } else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          root.dataset.motion = 'gentle';
+          root.dataset.motion = 'off';
+        }
+        if (root.dataset.motion !== 'off' && sessionStorage.getItem('aryandita-intro-seen') !== '1') {
+          sessionStorage.setItem('aryandita-intro-seen', '1');
+          document.write('<style id="intro-prepaint">#intro-curtain{display:grid!important}</style>');
         }
       } catch (e) {}
     })();
@@ -94,12 +116,22 @@
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body id="top">
-  <div id="intro-curtain" class="intro-curtain" role="dialog" aria-modal="false" aria-label="Om Swastyastu greeting" hidden>
+  <div id="intro-curtain" class="intro-curtain" role="dialog" aria-modal="false" data-i18n-aria="aria.preloader" aria-label="Om Swastyastu greeting" hidden>
     <div class="intro-curtain-inner">
       <p class="intro-balinese" lang="ban">ᬑᬁ ᬲ᭄ᬯᬲ᭄ᬢ᭄ᬬᬲ᭄ᬢᬸ</p>
       <p class="intro-latin">Om Swastyastu</p>
     </div>
   </div>
+  <script>
+    (function () {
+      var pp = document.getElementById('intro-prepaint');
+      var c = document.getElementById('intro-curtain');
+      if (pp && c) {
+        c.removeAttribute('hidden');
+        pp.remove();
+      }
+    })();
+  </script>
   <a href="#main-content" class="skip-link" data-i18n="skipLink">Skip to main content</a>
 
   <!-- Sticky Monospace Stationery Header -->
@@ -111,11 +143,11 @@
         <span class="header-status tabular-nums" id="header-status">BADUNG, BALI · WITA</span>
       </div>
 
-      <nav class="nav-desktop" aria-label="Primary Navigation">
+      <nav class="nav-desktop" data-i18n-aria="aria.navPrimary" aria-label="Primary Navigation">
         <a href="#about" class="nav-link" data-section-link="about" data-i18n="nav.about">/about</a>
         <a href="#experience" class="nav-link" data-section-link="experience" data-i18n="nav.experience">/experience</a>
         <a href="#skills" class="nav-link" data-section-link="skills" data-i18n="nav.skills">/skills</a>
-        <a href="#gallery" class="nav-link" data-section-link="gallery" data-i18n="nav.gallery">/gallery</a>
+        <a href="#certificates" class="nav-link" data-section-link="certificates" data-i18n="nav.certificates">/certificates</a>
         <a href="#hobbies" class="nav-link" data-section-link="hobbies" data-i18n="nav.hobbies">/after-hours</a>
         <a href="#contact" class="nav-link" data-section-link="contact" data-i18n="nav.contact">/contact</a>
       </nav>
@@ -126,7 +158,7 @@
           id="lang-toggle"
           class="ctrl-btn"
           data-i18n-aria="controls.langToggle"
-          aria-label="Switch language between English and Bahasa Indonesia"
+          aria-label="EN / ID: switch language between English and Bahasa Indonesia"
         >
           <span class="lang-opt" data-lang-opt="en">EN</span>
           <span class="ctrl-sep" aria-hidden="true">/</span>
@@ -181,11 +213,11 @@
       </div>
     </div>
 
-    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+    <nav id="mobile-drawer" class="mobile-drawer" data-i18n-aria="aria.navMobile" aria-label="Mobile Navigation" hidden>
       <a href="#about" class="mobile-nav-link" data-i18n="nav.about">/about</a>
       <a href="#experience" class="mobile-nav-link" data-i18n="nav.experience">/experience</a>
       <a href="#skills" class="mobile-nav-link" data-i18n="nav.skills">/skills</a>
-      <a href="#gallery" class="mobile-nav-link" data-i18n="nav.gallery">/gallery</a>
+      <a href="#certificates" class="mobile-nav-link" data-i18n="nav.certificates">/certificates</a>
       <a href="#hobbies" class="mobile-nav-link" data-i18n="nav.hobbies">/after-hours</a>
       <a href="#contact" class="mobile-nav-link" data-i18n="nav.contact">/contact</a>
       <button type="button" id="mobile-cv-btn" class="mobile-nav-link mobile-cv" data-open-cv data-i18n="nav.resume">Resume / CV</button>
@@ -197,6 +229,7 @@
     <section id="hero" class="hero" data-section="hero">
       <p class="hero-kicker hero-stagger" data-i18n="hero.kicker">Front Office Trainee · Bellman &amp; Concierge · Two 6-month OJT terms in Canggu</p>
       <h1 class="hero-name hero-stagger">
+        <span class="hero-prefix">I Gede</span>
         <span>Aryandita</span>
         <span>Praftian</span>
       </h1>
@@ -206,8 +239,11 @@
         <figure class="strip-card strip-photo hero-stagger">
           <img
             id="hero-portrait-img"
-            src="./assets/spotlight-portrait.png"
+            src="./assets/spotlight-portrait.webp"
             alt="I Gede Aryandita Praftian in formal Front Office attire"
+            width="510"
+            height="680"
+            fetchpriority="high"
             decoding="async"
           >
         </figure>
@@ -215,9 +251,9 @@
         <!-- 2. Human Intro & Actions -->
         <div class="strip-card strip-bio hero-stagger">
           <div class="bio-copy">
-            <p class="hero-tagline" data-i18n="hero.tagline"></p>
-            <p data-i18n="hero.bioPrimary"></p>
-            <p class="bio-secondary" data-i18n="hero.bioSecondary"></p>
+            <p class="hero-tagline" data-i18n="hero.tagline">Front Office Trainee · Welcoming every guest with a warm smile and clear solutions.</p>
+            <p data-i18n="hero.bioPrimary">I&#39;m Arya, born and raised in Badung, Bali. I completed two 6-month Front Office training terms at Holiday Inn Resort Bali Canggu (a 144-room IHG resort) through SMK and LPK Pratama Widya Mandala.</p>
+            <p class="bio-secondary" data-i18n="hero.bioSecondary">Open to Front Office, Bellman, Concierge, or Daily Worker shifts across Bali. I care about clear handovers, careful luggage handling, and welcoming guests calmly across all three shifts.</p>
           </div>
           <div class="strip-actions">
             <a id="hero-cv-download" href="./assets/CV-I-Gede-Aryandita-Praftian.pdf" download class="stamp-btn solid">
@@ -237,12 +273,19 @@
         </div>
 
         <!-- 3. Front Desk Registration Slip (HRD Quick-Scan Card) -->
-        <aside class="strip-card strip-reg hero-stagger" aria-label="Front Desk Registration Slip">
+        <aside class="strip-card strip-reg hero-stagger" data-i18n-aria="aria.regSlip" aria-label="Front Desk Registration Slip">
           <div class="reg-head">
             <span class="reg-title" data-i18n="regSlip.title">Registration Slip</span>
             <span class="reg-code tabular-nums" data-i18n="regSlip.code">NO. 02-OJT</span>
           </div>
-          <dl id="reg-slip-rows" class="reg-list"></dl>
+          <dl id="reg-slip-rows" class="reg-list">
+            <div class="reg-row"><dt>Available</dt><dd>Jan 2027 (Immediate)</dd></div>
+            <div class="reg-row"><dt>Area</dt><dd>Badung · Canggu · Seminyak · Kuta</dd></div>
+            <div class="reg-row"><dt>Roles</dt><dd>Front Office · Bellman · Concierge</dd></div>
+            <div class="reg-row"><dt>Schedule</dt><dd>3-Shift &amp; Weekends · DW / Full-Time</dd></div>
+            <div class="reg-row"><dt>Training</dt><dd>2× 6-Mo OJT · Holiday Inn Canggu</dd></div>
+            <div class="reg-row"><dt>Languages</dt><dd>ID · EN (Intermediate) · Basa Bali</dd></div>
+          </dl>
           <button type="button" id="hero-cv-btn" class="stamp-btn solid reg-cta" data-open-cv>
             <span data-i18n="regSlip.ctaCv">Preview &amp; Print CV</span>
           </button>
@@ -269,7 +312,7 @@
           <p id="notes-audio-hint" class="notes-audio-hint" data-i18n="about.audioHint">Optional desk audio · click to play</p>
         </div>
       </div>
-      <div id="about-body" class="notes-body"></div>
+      <div id="about-body" class="notes-body"><p>Born and raised in Badung, Bali, I discovered my passion for hospitality through the quiet discipline of making guests feel genuinely welcomed from their very first step into the lobby.</p><p>Through SMK and LPK Pratama Widya Mandala and two completed 6-month Front Office OJT terms at Holiday Inn Resort Bali Canggu, I learned that great service comes down to calm communication, careful luggage handling, and accurate shift handovers.</p><p>Starting January 2027, I am ready to contribute as a Front Office, Bellman, Concierge, or Daily Worker team member across Bali while continuing my evening hobbies in writing and personal apps.</p></div>
     </section>
 
     <!-- SECTION 3: EXPERIENCE TIMELINE -->
@@ -278,7 +321,31 @@
         <h2 data-i18n="experience.heading">Experience</h2>
         <span data-i18n="experience.meta">Front Office OJT Timeline · Holiday Inn Canggu</span>
       </div>
-      <div id="experience-stack" class="folio-stack"></div>
+      <div id="experience-stack" class="folio-stack">
+        <article class="folio sand">
+          <span class="folio-tab">OJT 02 · Holiday Inn Resort Bali Canggu</span>
+          <div class="folio-sheet">
+            <div class="folio-top">
+              <h3 class="folio-role">Front Office Trainee (Bellman &amp; Concierge)</h3>
+              <span class="folio-period tabular-nums">Jun 2026 – Dec 2026</span>
+            </div>
+            <p class="folio-org">Holiday Inn Resort Bali Canggu · via LPK Pratama Widya Mandala</p>
+            <p class="folio-desc">Completed a 6-month LPK On-the-Job Training term at a 144-room IHG resort in Canggu, supporting daily 3-shift reception, bell desk, motorbike valet, and concierge operations.</p>
+            <ul class="folio-bullets"><li>Greeted arriving resort guests warmly, handled luggage carefully during check-in/check-out, and escorted guests to rooms with facility briefings</li><li>Managed motorbike valet parking service (motorbikes only) neatly and safely at the lobby entrance</li><li>Compiled daily guest transportation recaps in Microsoft Excel to support accurate concierge records and shift handovers</li><li>Handled guest inquiries promptly via WhatsApp and email, and conducted courtesy phone calls to check guest comfort</li></ul>
+          </div>
+        </article>
+        <article class="folio sage">
+          <span class="folio-tab">OJT 01 · Holiday Inn Resort Bali Canggu</span>
+          <div class="folio-sheet">
+            <div class="folio-top">
+              <h3 class="folio-role">Front Office Trainee (Vocational Prakerin)</h3>
+              <span class="folio-period tabular-nums">Dec 2024 – Jun 2025</span>
+            </div>
+            <p class="folio-org">Holiday Inn Resort Bali Canggu · via SMK Pratama Widya Mandala</p>
+            <p class="folio-desc">First 6-month hospitality industrial training during vocational high school, building core Front Office habits in warm arrival care and daily desk discipline.</p>
+            <ul class="folio-bullets"><li>Practiced core Front Office check-in, check-out, and guest welcome procedures</li><li>Built familiarity with basic hotel Front Office systems including Opera PMS</li><li>Maintained international hotel grooming standards and telephone courtesy</li><li>Assisted lobby guests with day-to-day stay inquiries alongside senior Front Office staff</li></ul>
+          </div>
+        </article></div>
     </section>
 
     <!-- SECTION 4: SKILLS (HARD, SOFT, LANGUAGES) -->
@@ -287,7 +354,42 @@
         <h2 data-i18n="skills.heading">Skills</h2>
         <span data-i18n="skills.meta">Hard Skills · Soft Skills · Languages</span>
       </div>
-      <div id="skills-folio"></div>
+      <div id="skills-folio">
+      <article class="folio linen">
+        <span class="folio-tab">Record · Front Office Competencies</span>
+        <div class="folio-sheet">
+          <div class="cap-cols"><div><h3>Hard Skills</h3><ul><li>Front Office SOPs &amp; check-in / check-out support</li><li>Basic hotel Front Office systems (Opera PMS familiarity)</li><li>Bellman duties, luggage tagging, room escorting &amp; motorbike valet</li><li>Guest inquiries via WhatsApp, email &amp; courtesy phone calls</li><li>Daily guest transportation recap in Microsoft Excel (plus Word &amp; PowerPoint)</li></ul></div><div><h3>Soft Skills</h3><ul><li>Warm, calm guest communication &amp; active listening</li><li>Practical problem solving for everyday lobby requests</li><li>Hospitality grooming &amp; professional posture</li><li>Telephone courtesy &amp; accurate 3-shift handovers</li><li>Dependable teamwork across Front Office &amp; Bell Desk</li></ul></div><div><h3>Languages</h3><ul><li>Bahasa Indonesia (Native · fluent written &amp; spoken)</li><li>Basa Bali (Native · local cultural fluency)</li><li>English (Intermediate · guest greeting, directions &amp; stay support)</li></ul></div></div>
+        </div>
+      </article></div>
+    </section>
+
+    <!-- SECTION 4B: ARYA'S CONCIERGE PICKS (CANGGU & BADUNG) -->
+    <section id="concierge-picks" class="page-section" data-section="concierge-picks">
+      <div class="section-head">
+        <h2 data-i18n="conciergePicks.heading">Concierge Picks</h2>
+        <span data-i18n="conciergePicks.meta">Canggu &amp; Badung · Local Desk Notes</span>
+      </div>
+      <div id="concierge-picks-grid" class="concierge-grid">
+        <article class="concierge-card">
+          <span class="concierge-tag">01 · Airport &amp; Traffic</span>
+          <h3 class="concierge-title">Airport &amp; Traffic Timing</h3>
+          <p class="concierge-desc">Leave Canggu 3–3.5 hrs before domestic flights (4 hrs international). Sunset Road and Kerobokan tighten between 15:00–19:30; departures before 07:30 usually clear in ~50–60 minutes.</p>
+        </article>
+        <article class="concierge-card">
+          <span class="concierge-tag">02 · Remote Work</span>
+          <h3 class="concierge-title">Quiet Work &amp; Coffee</h3>
+          <p class="concierge-desc">For guests taking morning calls, point them toward calmer cafés with steady Wi-Fi along Pererenan, Seseh, and Berawa side lanes between 08:00–11:30 instead of busy Batu Bolong.</p>
+        </article>
+        <article class="concierge-card">
+          <span class="concierge-tag">03 · Golden Hour</span>
+          <h3 class="concierge-title">Sunset Beyond the Crowd</h3>
+          <p class="concierge-desc">When Batu Bolong and Echo Beach peak near dusk, suggest Pererenan Beach, Cemagi, or Seseh around 17:30 for wider ocean horizons and a calmer late-afternoon pace.</p>
+        </article>
+        <article class="concierge-card">
+          <span class="concierge-tag">04 · Cultural Care</span>
+          <h3 class="concierge-title">Temple &amp; Cultural Etiquette</h3>
+          <p class="concierge-desc">Remind guests to wear a kamen (sarong) and selendang (waist sash) with covered shoulders, speak softly during prayers, avoid stepping over canang sari, and check entry notices.</p>
+        </article></div>
     </section>
 
     <!-- SECTION 5: HIGHLIGHTS & ACHIEVEMENTS -->
@@ -296,7 +398,22 @@
         <h2 data-i18n="highlights.heading">Highlights &amp; Achievements</h2>
         <span data-i18n="highlights.meta">Service Continuity &amp; Recognition</span>
       </div>
-      <div id="highlights-grid" class="highlights-grid"></div>
+      <div id="highlights-grid" class="highlights-grid">
+        <article class="highlight-card tone-sand">
+          <span class="highlight-tag">Holiday Inn Canggu · 2× OJT</span>
+          <h3 class="highlight-title">12 Months Total at One 144-Room IHG Resort</h3>
+          <p class="highlight-desc">Returned to the same international resort for a second 6-month Front Office OJT term (SMK Prakerin + LPK OJT), demonstrating reliable grooming, punctuality, and team trust.</p>
+        </article>
+        <article class="highlight-card tone-sage">
+          <span class="highlight-tag">Guest Care · 3 Shifts</span>
+          <h3 class="highlight-title">Calm Trilingual Lobby &amp; Arrival Support</h3>
+          <p class="highlight-desc">Welcomed international and domestic guests across morning, afternoon, and night shifts in Indonesian, English, and Basa Bali with attentive luggage handling and clear local guidance.</p>
+        </article>
+        <article class="highlight-card tone-linen">
+          <span class="highlight-tag">Recognition &amp; Discipline</span>
+          <h3 class="highlight-title">School Achievement Medal &amp; Published Anthology</h3>
+          <p class="highlight-desc">Earned school recognition during hospitality education and contributed a published essay to the Halo Penulis anthology (Aku dan Pilihan Terbaikku), reflecting steady follow-through and clear communication.</p>
+        </article></div>
     </section>
 
     <!-- SECTION 6: EDUCATION & TRAINING -->
@@ -305,16 +422,155 @@
         <h2 data-i18n="education.heading">Education &amp; Training</h2>
         <span data-i18n="education.meta">Hospitality Schooling &amp; OJT Placements</span>
       </div>
-      <div id="education-folio"></div>
+      <div id="education-folio">
+      <article class="folio sand">
+        <span class="folio-tab">Record · Education &amp; OJT Credentials</span>
+        <div class="folio-sheet edu-cred-grid">
+          <div>
+            <h3 class="mini-label">Formal &amp; Vocational Education</h3>
+            <div class="edu-row"><strong>Job Training Center · Front Office (Completed)</strong><span class="tabular-nums">LPK Pratama Widya Mandala, Badung, Bali · 2026 – Dec 2026</span></div><div class="edu-row"><strong>Vocational High School (SMK) · Hospitality</strong><span class="tabular-nums">SMK Pratama Widya Mandala Badung, Bali · 2023 – 2026</span></div><div class="edu-row"><strong>Junior High School</strong><span class="tabular-nums">SMP Negeri 3 Mengwi, Badung, Bali · 2020 – 2023</span></div>
+          </div>
+          <div>
+            <h3 class="mini-label">OJT Placements &amp; Recognition</h3>
+            <div class="edu-row"><strong>LPK Front Office OJT (6 Months)</strong><span class="tabular-nums">Holiday Inn Resort Bali Canggu · Jun – Dec 2026</span></div><div class="edu-row"><strong>SMK Prakerin Front Office OJT (6 Months)</strong><span class="tabular-nums">Holiday Inn Resort Bali Canggu · Dec 2024 – Jun 2025</span></div><div class="edu-row"><strong>School Achievement Medal</strong><span class="tabular-nums">SMK Pratama Widya Mandala Badung · Hospitality School</span></div><div class="edu-row"><strong>Published Anthology Contributor</strong><span class="tabular-nums">Halo Penulis · Aku dan Pilihan Terbaikku · Published Work</span></div>
+          </div>
+        </div>
+      </article></div>
     </section>
 
-    <!-- SECTION 7: GALLERY -->
-    <section id="gallery" class="page-section" data-section="gallery">
+    <!-- SECTION 7: CERTIFICATES & AWARDS -->
+    <section id="certificates" class="page-section" data-section="certificates">
       <div class="section-head">
-        <h2 data-i18n="gallery.heading">Gallery</h2>
-        <span data-i18n="gallery.meta">Badung Roots · Industry Visit · School Milestones</span>
+        <h2 data-i18n="certificates.heading">Certificates &amp; Awards</h2>
+        <span data-i18n="certificates.meta">OJT Credentials · School Recognition · Publication</span>
       </div>
-      <div id="gallery-grid" class="desk-snapshots"></div>
+      <div id="certificates-grid" class="certificates-grid">
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/ihg-academy-front-office-2025.webp" data-cert-caption="IHG Academy Certificate of Graduation — Front Office, Holiday Inn Resort Bali Canggu (Dec 2024 – Jun 2025)">
+          <div class="cert-frame">
+            <img src="./assets/certificates/ihg-academy-front-office-2025-thumb.webp" alt="IHG Academy Certificate of Graduation — Front Office, Holiday Inn Resort Bali Canggu (Dec 2024 – Jun 2025)" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">IHG Academy</span>
+              <span class="cert-year tabular-nums">Dec 2024 – Jun 2025</span>
+            </div>
+            <h3 class="cert-title">Certificate of Graduation — Front Office</h3>
+            <p class="cert-issuer">Holiday Inn Resort Bali Canggu (IHG)</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button>
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/lsp-dmi-competency-perhotelan-2026.webp" data-cert-caption="Certificate of Competency in Hospitality (Competent) — LSP Dharma Mandala International, May 2026">
+          <div class="cert-frame">
+            <img src="./assets/certificates/lsp-dmi-competency-perhotelan-2026-thumb.webp" alt="Certificate of Competency in Hospitality (Competent) — LSP Dharma Mandala International, May 2026" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">Competency</span>
+              <span class="cert-year tabular-nums">May 2026</span>
+            </div>
+            <h3 class="cert-title">Certificate of Competency in Hospitality</h3>
+            <p class="cert-issuer">LSP Dharma Mandala International · Competent</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button>
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/lsp-dmi-daftar-kompetensi-2026.webp" data-cert-caption="Hospitality Competency Units Breakdown — Front Office 86/87/88 &amp; Housekeeping 83/83/83, LSP DMI, May 2026">
+          <div class="cert-frame">
+            <img src="./assets/certificates/lsp-dmi-daftar-kompetensi-2026-thumb.webp" alt="Hospitality Competency Units Breakdown — Front Office 86/87/88 &amp; Housekeeping 83/83/83, LSP DMI, May 2026" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">Competency Units</span>
+              <span class="cert-year tabular-nums">May 2026</span>
+            </div>
+            <h3 class="cert-title">Hospitality Competency Units Breakdown</h3>
+            <p class="cert-issuer">Front Office 86/87/88 · Housekeeping 83/83/83 (LSP DMI)</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button>
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/osp-2024-juara-harapan-1-english.webp" data-cert-caption="National English Olympiad — 1st Honorable Mention / 4th National Rank (Score 85 / A+), OSP 2024, Jul 2024">
+          <div class="cert-frame">
+            <img src="./assets/certificates/osp-2024-juara-harapan-1-english-thumb.webp" alt="National English Olympiad — 1st Honorable Mention / 4th National Rank (Score 85 / A+), OSP 2024, Jul 2024" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">English Olympiad</span>
+              <span class="cert-year tabular-nums">Jul 2024</span>
+            </div>
+            <h3 class="cert-title">1st Honorable Mention / 4th National Rank</h3>
+            <p class="cert-issuer">National English Olympiad · Score 85 (A+), OSP 2024</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button>
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/english-practice-tourism-site-2023.webp" data-cert-caption="English Practice at Tourism Site — Pantai Perancak, Canggu (Dec 2023)">
+          <div class="cert-frame">
+            <img src="./assets/certificates/english-practice-tourism-site-2023-thumb.webp" alt="English Practice at Tourism Site — Pantai Perancak, Canggu (Dec 2023)" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">English Fieldwork</span>
+              <span class="cert-year tabular-nums">Dec 2023</span>
+            </div>
+            <h3 class="cert-title">English Practice at Tourism Site</h3>
+            <p class="cert-issuer">Pantai Perancak, Canggu · Badung</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button>
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/fire-safety-damkar-badung-2023.webp" data-cert-caption="Fire Emergency &amp; Safety Response Training — Badung Fire Department (Damkar), Dec 2023">
+          <div class="cert-frame">
+            <img src="./assets/certificates/fire-safety-damkar-badung-2023-thumb.webp" alt="Fire Emergency &amp; Safety Response Training — Badung Fire Department (Damkar), Dec 2023" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">Safety Training</span>
+              <span class="cert-year tabular-nums">Dec 2023</span>
+            </div>
+            <h3 class="cert-title">Fire Emergency &amp; Safety Response Training</h3>
+            <p class="cert-issuer">Badung Fire Department (Damkar Badung)</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button>
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/juara-1-cerpen-bulan-bahasa-bali-2024.webp" data-cert-caption="1st Place Short Story Writing — Bulan Bahasa Bali, SMK Pratama Widya Mandala Badung (Feb 2024)">
+          <div class="cert-frame">
+            <img src="./assets/certificates/juara-1-cerpen-bulan-bahasa-bali-2024-thumb.webp" alt="1st Place Short Story Writing — Bulan Bahasa Bali, SMK Pratama Widya Mandala Badung (Feb 2024)" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">1st Place Award</span>
+              <span class="cert-year tabular-nums">Feb 2024</span>
+            </div>
+            <h3 class="cert-title">1st Place Short Story Writing — Bulan Bahasa Bali</h3>
+            <p class="cert-issuer">SMK Pratama Widya Mandala Badung</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button>
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/halo-penulis-dia-sahabatku-2024.webp" data-cert-caption="Selected National Anthology Author — &quot;Dia Sahabatku&quot; (Detak Pustaka &amp; Halo Penulis, Mar 2024)">
+          <div class="cert-frame">
+            <img src="./assets/certificates/halo-penulis-dia-sahabatku-2024-thumb.webp" alt="Selected National Anthology Author — &quot;Dia Sahabatku&quot; (Detak Pustaka &amp; Halo Penulis, Mar 2024)" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">Publication</span>
+              <span class="cert-year tabular-nums">Mar 2024</span>
+            </div>
+            <h3 class="cert-title">Selected National Anthology Author — &quot;Dia Sahabatku&quot;</h3>
+            <p class="cert-issuer">Detak Pustaka &amp; Halo Penulis</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button>
+        <button type="button" class="cert-card" data-cert-full="./assets/certificates/gsmb-nyalanesia-writing-2022.webp" data-cert-caption="Writing Competency E-Certificate — GSMB 2022 (Nyalanesia, Jul 2022)">
+          <div class="cert-frame">
+            <img src="./assets/certificates/gsmb-nyalanesia-writing-2022-thumb.webp" alt="Writing Competency E-Certificate — GSMB 2022 (Nyalanesia, Jul 2022)" width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="cert-meta">
+            <div class="cert-top-row">
+              <span class="cert-badge">Writing Certificate</span>
+              <span class="cert-year tabular-nums">Jul 2022</span>
+            </div>
+            <h3 class="cert-title">Writing Competency E-Certificate — GSMB 2022</h3>
+            <p class="cert-issuer">Nyalanesia (Gerakan Sekolah Menulis Buku)</p>
+            <span class="cert-cta">Click to inspect ↗</span>
+          </div>
+        </button></div>
     </section>
 
     <!-- SECTION 8: AFTER HOURS (HOBBY APPS WITH REAL LOGOS & DEMOS + WRITING) -->
@@ -323,10 +579,29 @@
         <h2 data-i18n="hobbies.heading">After Hours</h2>
         <span data-i18n="hobbies.meta">Personal Hobbies &amp; Writing</span>
       </div>
-      <p class="hobby-note" data-i18n="hobbies.note"></p>
+      <p class="hobby-note" data-i18n="hobbies.note">Writing and apps below are personal hobbies done in my free time. They are not listed as professional technical credentials on my Front Office CV.</p>
 
-      <div id="hobby-tabs" class="hobby-tabs" role="tablist" aria-label="Hobby Projects"></div>
-      <div id="hobby-panel" class="hobby-panel" role="tabpanel"></div>
+      <div id="hobby-tabs" class="hobby-tabs" role="tablist" data-i18n-aria="aria.hobbyTabs" aria-label="Hobby Projects"><button type="button" id="hobby-tab-pasraman" role="tab" class="hobby-tab is-active" data-hobby-tab="pasraman" aria-selected="true" aria-controls="hobby-panel" tabindex="0"><img src="./assets/logo-pasraman.webp" alt="" class="tab-logo" loading="lazy" decoding="async" aria-hidden="true"><span>Pasraman Aksara Bali</span></button><button type="button" id="hobby-tab-sitwithme" role="tab" class="hobby-tab " data-hobby-tab="sitwithme" aria-selected="false" aria-controls="hobby-panel" tabindex="-1"><img src="./assets/logo-sitwithme.webp" alt="" class="tab-logo" loading="lazy" decoding="async" aria-hidden="true"><span>Sit With Me</span></button><button type="button" id="hobby-tab-naura-v2" role="tab" class="hobby-tab " data-hobby-tab="naura-v2" aria-selected="false" aria-controls="hobby-panel" tabindex="-1"><img src="./assets/logo-naura.webp" alt="" class="tab-logo" loading="lazy" decoding="async" aria-hidden="true"><span>Naura Hoshino V2</span></button><button type="button" id="hobby-tab-lucian-trilogy" role="tab" class="hobby-tab " data-hobby-tab="lucian-trilogy" aria-selected="false" aria-controls="hobby-panel" tabindex="-1"><span>Lucian&#39;s Trilogy</span></button><button type="button" id="hobby-tab-journey-anthology" role="tab" class="hobby-tab " data-hobby-tab="journey-anthology" aria-selected="false" aria-controls="hobby-panel" tabindex="-1"><span>Agni&#39;s &amp; Lisa&#39;s</span></button></div>
+      <div id="hobby-panel" class="hobby-panel" role="tabpanel" aria-labelledby="hobby-tab-pasraman">
+      <div class="hobby-panel-grid">
+        <div>
+          <div class="hobby-identity">
+            <img src="./assets/logo-pasraman.webp" alt="Pasraman Aksara Bali logo" class="app-logo-large" loading="lazy" decoding="async">
+            <div>
+              <div class="hobby-eyebrow">2026 · v1.2.0 · Personal App</div>
+              <h3 class="hobby-title">Pasraman Aksara Bali</h3>
+            </div>
+          </div>
+          <p class="hobby-summary">Published at v1.2.0 (Prada Lontar edition) with Basa Bali Alus copy, built using React, Capacitor (Android/iOS), Electron Windows, and an offline Service Worker PWA. Covers 18 Wreastra, 16 Gantungan, 2 Gempelan, 10 Pangangge, the Sanggar Nyurat Lontar ink canvas (Tingkih, Prada Mas, Arang), 4 Kalangan Pasanggihan modes, guides Bagus Sastra &amp; Sekar Laksmi, 424 passing tests, and an offline Pelog Selisir Rindik synth.</p>
+          <div class="hobby-facts"><span>v1.2.0 Prada Lontar</span><span>Basa Bali Alus · Capacitor</span><span>Offline Service Worker PWA</span><span>Bagus Sastra &amp; Sekar Laksmi</span></div>
+          <div class="hobby-links-row"><a href="https://aryandita.cv/pasraman-aksara-bali/" target="_blank" rel="noopener noreferrer" class="stamp-btn solid">Live Web App (PWA) ↗</a><a href="https://aryandita-praftian.itch.io/pasraman-aksara-bali" target="_blank" rel="noopener noreferrer" class="stamp-btn ">itch.io ↗</a><a href="https://github.com/Aryandita/pasraman-aksara-bali/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer" class="stamp-btn ">v1.2.0 Release ↗</a><a href="https://github.com/Aryandita/pasraman-aksara-bali" target="_blank" rel="noopener noreferrer" class="stamp-btn ">GitHub ↗</a></div>
+        </div>
+        <div class="demo-gallery" aria-label="Demo Gallery">
+                <button type="button" class="demo-stage-btn is-warm" id="demo-zoom-btn" data-zoom-src="./assets/demo-pasraman-1.webp" data-zoom-cap="Prada Lontar multi-screen overview across Cakepan, Nyurat, and Pasanggihan.">
+                  <img src="./assets/demo-pasraman-1.webp" alt="Pasraman Aksara Bali: Showcase" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
+                </button>
+              </div>
+      </div></div>
     </section>
 
     <!-- FOOTER / CONTACT -->
@@ -334,10 +609,11 @@
       <div class="footer-top">
         <div class="footer-copy">
           <a href="mailto:paryandita@gmail.com" id="footer-email-link" class="footer-email">paryandita@gmail.com</a>
-          <p class="footer-note" data-i18n="contact.note"></p>
+          <p class="footer-note" data-i18n="contact.note">For Front Office, Bellman, Concierge, or Daily Worker interviews in Bali, email is the fastest way to reach me.</p>
         </div>
         <div class="footer-links">
           <button type="button" id="footer-copy-btn" class="stamp-btn" data-i18n="contact.copyBtn">Copy email</button>
+          <a id="footer-whatsapp-btn" class="stamp-btn" target="_blank" rel="noopener noreferrer" hidden data-i18n="contact.whatsappBtn">WhatsApp</a>
           <button type="button" id="footer-cv-btn" class="stamp-btn solid" data-open-cv data-i18n="contact.cvBtn">CV / Resume</button>
           <a id="social-linkedin" href="https://www.linkedin.com/in/aryandita-praftian-00032732a/" target="_blank" rel="noopener noreferrer" class="stamp-btn">LinkedIn</a>
           <a id="social-github" href="https://github.com/Aryandita" target="_blank" rel="noopener noreferrer" class="stamp-btn">GitHub</a>
@@ -366,7 +642,10 @@
             <span data-i18n="cv.printBtn">Print / Save PDF</span>
           </button>
           <a id="cv-download-link" href="./assets/CV-I-Gede-Aryandita-Praftian.pdf" download class="stamp-btn btn-sm">
-            <span data-i18n="cv.downloadBtn">Download PDF</span>
+            <span id="cv-download-label" data-i18n="cv.downloadHospitality">Download Hospitality PDF</span>
+          </a>
+          <a id="cv-whatsapp-link" class="stamp-btn btn-sm" target="_blank" rel="noopener noreferrer" hidden>
+            <span data-i18n="cv.whatsappBtn">WhatsApp</span>
           </a>
           <a id="cv-linkedin-link" href="https://www.linkedin.com/in/aryandita-praftian-00032732a/" target="_blank" rel="noopener noreferrer" class="stamp-btn btn-sm">
             <span data-i18n="cv.linkedinBtn">LinkedIn</span>
@@ -385,14 +664,39 @@
         </button>
       </div>
 
+      <div id="cv-mode-tabs" class="cv-mode-bar" role="tablist" data-i18n-aria="cv.modeLabel" aria-label="Choose CV format">
+        <button
+          type="button"
+          id="cv-tab-hospitality"
+          class="cv-mode-tab is-active"
+          role="tab"
+          data-cv-mode="hospitality"
+          aria-selected="true"
+          aria-controls="cv-sheet"
+          tabindex="0"
+          data-i18n="cv.tabHospitality"
+        >Hospitality CV (With Photo)</button>
+        <button
+          type="button"
+          id="cv-tab-ats"
+          class="cv-mode-tab"
+          role="tab"
+          data-cv-mode="ats"
+          aria-selected="false"
+          aria-controls="cv-sheet"
+          tabindex="-1"
+          data-i18n="cv.tabAts"
+        >ATS 1-Page CV (No Photo)</button>
+      </div>
+
       <div class="modal-scroll" data-lenis-prevent>
-        <div id="cv-sheet" class="cv-sheet"></div>
+        <div id="cv-sheet" class="cv-sheet" role="tabpanel" aria-labelledby="cv-tab-hospitality" data-cv-mode="hospitality"></div>
       </div>
     </div>
   </dialog>
 
   <!-- Demo Screenshot Lightbox Modal -->
-  <dialog id="lightbox-modal" class="folio-modal lightbox-modal" aria-label="Screenshot Preview">
+  <dialog id="lightbox-modal" class="folio-modal lightbox-modal" data-i18n-aria="aria.lightbox" aria-label="Certificate or screenshot preview">
     <div class="modal-shell">
       <div class="modal-topbar">
         <span id="lightbox-caption" class="modal-index"></span>
@@ -403,7 +707,7 @@
         </button>
       </div>
       <div class="lightbox-body">
-        <img id="lightbox-img" src="" alt="">
+        <img id="lightbox-img" alt="">
       </div>
     </div>
   </dialog>
@@ -414,13 +718,10 @@
   <!-- Live Toast Region -->
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Animation & Smooth Scroll Libraries (GSAP v3.15 + Lenis v1.3.31) -->
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/SplitText.min.js"></script>
+  <!-- Smooth Scroll Library (Lenis v1.3.31; micro-animations use native Web Animations API) -->
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.min.js"></script>
 
-  <!-- Application Entry (imports Motion v12.9.2 ESM + orchestrator) -->
+  <!-- Application Entry -->
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

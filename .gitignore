@@ -1,10 +1,14 @@
 # Local-only AI agent skills (do not deploy to GitHub / GitHub Pages)
 .agents/
 .agent/
-prototypes/
 
 # OS & editor clutter
 .DS_Store
 Thumbs.db
 *.log
 *.tmp
+
+# Node.js dev tooling & scratch verification output
+node_modules/
+verification-screenshots/
+_local_archive/

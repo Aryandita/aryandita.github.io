@@ -10,7 +10,6 @@ export class I18nManager {
   constructor() {
     const saved = this.readStorage();
     this.lang = saved === 'id' || saved === 'en' ? saved : 'en';
-    this.beforeListeners = new Set();
     this.listeners = new Set();
     document.documentElement.lang = this.lang;
   }
@@ -48,11 +47,6 @@ export class I18nManager {
     return localized[this.lang] ?? localized.en ?? '';
   }
 
-  onBeforeChange(callback) {
-    this.beforeListeners.add(callback);
-    return () => this.beforeListeners.delete(callback);
-  }
-
   onChange(callback) {
     this.listeners.add(callback);
     return () => this.listeners.delete(callback);
@@ -71,7 +65,6 @@ export class I18nManager {
 
     const motionOff = document.documentElement.dataset.motion === 'off';
     const commit = () => {
-      this.beforeListeners.forEach((cb) => cb(this.lang));
       this.applyDomBindings();
       this.notify();
     };

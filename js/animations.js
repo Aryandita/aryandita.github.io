@@ -13,62 +13,162 @@ export function runViewTransition(updateFn) {
   updateFn();
 }
 
+const REVEAL_SELECTOR = '.folio, .notes-sheet, .concierge-card, .highlight-card, .cert-card, .hobby-panel';
+const NAV_PARENT_MAP = {
+  hero: '',
+  about: 'about',
+  experience: 'experience',
+  skills: 'skills',
+  'concierge-picks': 'skills',
+  highlights: 'skills',
+  education: 'certificates',
+  certificates: 'certificates',
+  hobbies: 'hobbies',
+  contact: 'contact',
+};
+
 export async function initAnimations() {
   const progressBar = document.getElementById('scroll-progress');
-  const gsap = window.gsap || null;
-  const ScrollTrigger = window.ScrollTrigger || null;
   const Lenis = window.Lenis || null;
 
-  if (gsap && ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-  }
-
-  let motionApi = null;
-  try {
-    motionApi = await import('https://cdn.jsdelivr.net/npm/motion@12.9.2/+esm');
-  } catch {
-    // Graceful fallback if Motion ESM CDN is unavailable
-  }
-
   let lenis = null;
-  let lenisTickerCb = null;
-  let lenisFallbackRaf = null;
-  let gsapCtx = null;
+  let lenisRafId = null;
+  let revealObserver = null;
+  let scrollFrame = null;
   let hasPlayedHero = false;
-  const boundPress = new WeakSet();
+
+  // Cached DOM references & section offsets (recomputed only on resize / lang change)
+  let navLinks = Array.from(document.querySelectorAll('[data-section-link]'));
+  let sectionCache = [];
+  let maxScrollCache = 1;
+
+  const isMotionDisabled = () => getMotionMode() === 'off';
+
+  const measureSections = () => {
+    navLinks = Array.from(document.querySelectorAll('[data-section-link]'));
+    maxScrollCache = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    sectionCache = Array.from(document.querySelectorAll('[data-section]')).map((el) => ({
+      id: el.id,
+      top: el.offsetTop,
+    }));
+  };
 
   const updateScrollProgressAndNav = () => {
-    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    const y = window.scrollY;
+    const liveMax = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    maxScrollCache = liveMax;
+    const ratio = Math.min(Math.max(y / liveMax, 0), 1);
     if (progressBar) {
       progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
 
-    const navLinks = document.querySelectorAll('[data-section-link]');
-    const sections = document.querySelectorAll('[data-section]');
-    const probeY = window.scrollY + window.innerHeight * 0.35;
-    let activeId = '';
+    let activeNavId = '';
+    if (y >= liveMax - 6) {
+      activeNavId = 'contact';
+    } else {
+      const probeY = y + window.innerHeight * 0.35;
+      for (const sec of sectionCache) {
+        if (probeY >= sec.top) {
+          activeNavId = NAV_PARENT_MAP[sec.id] ?? sec.id;
+        }
+      }
+    }
 
-    sections.forEach((sec) => {
-      if (probeY >= sec.offsetTop) {
-        activeId = sec.id;
+    for (const link of navLinks) {
+      const target = link.getAttribute('data-section-link');
+      link.classList.toggle('is-active', target === activeNavId);
+    }
+  };
+
+  const revealEl = (el, delayMs = 0) => {
+    if (!el) return;
+    el.style.transitionDelay = delayMs > 0 ? `${delayMs}ms` : '';
+    el.classList.remove('reveal-pending');
+    el.classList.add('reveal-visible');
+    if (revealObserver) revealObserver.unobserve(el);
+    if (delayMs > 0) {
+      window.setTimeout(() => {
+        el.style.transitionDelay = '';
+      }, 420 + delayMs);
+    }
+  };
+
+  const revealAllImmediately = () => {
+    document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
+      el.style.transitionDelay = '';
+      el.classList.remove('reveal-pending');
+      el.classList.add('reveal-visible');
+    });
+  };
+
+  const sweepPendingReveals = () => {
+    const pending = document.querySelectorAll('.reveal-pending');
+    if (!pending.length) return;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let batchIdx = 0;
+    pending.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh) {
+        const delay = isMotionDisabled() ? 0 : Math.min(batchIdx, 2) * 35;
+        revealEl(el, delay);
+        batchIdx += 1;
       }
     });
+  };
 
-    navLinks.forEach((link) => {
-      const target = link.getAttribute('data-section-link');
-      link.classList.toggle('is-active', target === activeId);
+  const scheduleScrollWork = () => {
+    if (scrollFrame !== null) return;
+    scrollFrame = window.requestAnimationFrame(() => {
+      scrollFrame = null;
+      updateScrollProgressAndNav();
+      sweepPendingReveals();
+    });
+  };
+
+  const setupReveals = () => {
+    if (revealObserver) {
+      revealObserver.disconnect();
+      revealObserver = null;
+    }
+
+    if (isMotionDisabled() || typeof IntersectionObserver !== 'function') {
+      revealAllImmediately();
+      return;
+    }
+
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        let enteringIdx = 0;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting || entry.boundingClientRect.top < vh) {
+            const delay = entry.isIntersecting ? Math.min(enteringIdx, 2) * 35 : 0;
+            revealEl(entry.target, delay);
+            enteringIdx += 1;
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= vh - 40) {
+        el.classList.remove('reveal-pending');
+        el.classList.add('reveal-visible');
+      } else {
+        el.classList.remove('reveal-visible');
+        el.classList.add('reveal-pending');
+        revealObserver.observe(el);
+      }
     });
   };
 
   const stopLenis = () => {
-    if (lenisTickerCb && gsap) {
-      gsap.ticker.remove(lenisTickerCb);
-      lenisTickerCb = null;
-    }
-    if (lenisFallbackRaf !== null) {
-      window.cancelAnimationFrame(lenisFallbackRaf);
-      lenisFallbackRaf = null;
+    if (lenisRafId !== null) {
+      window.cancelAnimationFrame(lenisRafId);
+      lenisRafId = null;
     }
     if (lenis) {
       lenis.destroy();
@@ -79,119 +179,72 @@ export async function initAnimations() {
   const startLenis = () => {
     if (!Lenis || getMotionMode() !== 'full' || lenis) return;
     lenis = new Lenis({
-      duration: 1.05,
-      lerp: 0.1,
+      duration: 1.0,
+      lerp: 0.11,
       smoothWheel: true,
-      touchMultiplier: 1.25,
+      touchMultiplier: 1.2,
     });
 
-    lenis.on('scroll', updateScrollProgressAndNav);
-
-    if (gsap && ScrollTrigger) {
-      lenis.on('scroll', ScrollTrigger.update);
-      lenisTickerCb = (time) => {
-        if (lenis) lenis.raf(time * 1000);
-      };
-      gsap.ticker.add(lenisTickerCb);
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      const raf = (time) => {
-        if (!lenis) return;
-        lenis.raf(time);
-        lenisFallbackRaf = window.requestAnimationFrame(raf);
-      };
-      lenisFallbackRaf = window.requestAnimationFrame(raf);
-    }
+    const raf = (time) => {
+      if (!lenis) return;
+      lenis.raf(time);
+      lenisRafId = window.requestAnimationFrame(raf);
+    };
+    lenisRafId = window.requestAnimationFrame(raf);
   };
 
-  const setupGsap = () => {
-    if (!gsap) return;
-    if (gsapCtx) {
-      gsapCtx.revert();
-      gsapCtx = null;
-    }
+  const setupHeroEntrance = () => {
+    if (hasPlayedHero) return;
+    hasPlayedHero = true;
+    if (isMotionDisabled()) return;
 
-    const mode = getMotionMode();
-    if (mode === 'off') {
-      gsap.set('.hero-stagger, .folio, .notes-sheet, .highlight-card, .snapshot-card, .hobby-panel', { clearProps: 'all' });
-      return;
-    }
-
-    const isGentle = mode === 'gentle';
-
-    gsapCtx = gsap.context(() => {
-      if (!hasPlayedHero) {
-        hasPlayedHero = true;
-        gsap.from('.hero-stagger', {
-          y: isGentle ? 8 : 16,
-          opacity: 0,
-          duration: isGentle ? 0.42 : 0.65,
-          stagger: 0.06,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        });
-      }
-
-      if (!ScrollTrigger) return;
-
-      const revealSelectors = ['.folio', '.notes-sheet', '.highlight-card', '.snapshot-card', '.hobby-panel'];
-      revealSelectors.forEach((sel) => {
-        const els = document.querySelectorAll(sel);
-        if (!els.length) return;
-        ScrollTrigger.batch(els, {
-          start: 'top 90%',
-          once: true,
-          onEnter: (batch) => {
-            gsap.from(batch, {
-              y: isGentle ? 8 : 18,
-              opacity: 0,
-              duration: isGentle ? 0.4 : 0.62,
-              stagger: 0.08,
-              ease: 'power3.out',
-              clearProps: 'transform,opacity',
-            });
-          },
-        });
-      });
+    const isGentle = getMotionMode() === 'gentle';
+    const offset = isGentle ? 6 : 10;
+    document.querySelectorAll('.hero-stagger').forEach((el, idx) => {
+      if (typeof el.animate !== 'function') return;
+      el.animate(
+        [
+          { opacity: 0, transform: `translateY(${offset}px)` },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        {
+          duration: isGentle ? 240 : 320,
+          delay: idx * 35,
+          easing: 'ease-out',
+          fill: 'backwards',
+        }
+      );
     });
-  };
-
-  const bindDynamicInteractions = (root = document) => {
-    if (!motionApi || !motionApi.animate || typeof motionApi.press !== 'function') return;
-    const { animate, press } = motionApi;
-
-    root
-      .querySelectorAll('.stamp-btn, .ctrl-btn, .audio-chip, .hobby-tab, .glyph-btn, .demo-thumb, .back-top-btn')
-      .forEach((el) => {
-        if (boundPress.has(el)) return;
-        boundPress.add(el);
-        press(el, (target) => {
-          if (getMotionMode() === 'off') return;
-          animate(target, { scale: 0.965 }, { type: 'spring', stiffness: 420, damping: 28 });
-          return () => {
-            animate(target, { scale: 1 }, { type: 'spring', stiffness: 340, damping: 24 });
-          };
-        });
-      });
   };
 
   const animateModalOpen = (dialogEl) => {
-    if (!dialogEl || !motionApi || !motionApi.animate || getMotionMode() === 'off') return;
+    if (!dialogEl || isMotionDisabled()) return;
     const shell = dialogEl.querySelector('.modal-shell');
-    if (!shell) return;
-    motionApi.animate(
-      shell,
-      { opacity: [0, 1], y: [getMotionMode() === 'gentle' ? 8 : 14, 0], scale: [0.985, 1] },
-      { type: 'spring', stiffness: 340, damping: 30 }
+    if (!shell || typeof shell.animate !== 'function') return;
+    const offset = getMotionMode() === 'gentle' ? 6 : 10;
+    shell.animate(
+      [
+        { opacity: 0, transform: `translateY(${offset}px) scale(0.99)` },
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+      ],
+      {
+        duration: 240,
+        easing: 'cubic-bezier(0.19, 1, 0.22, 1)',
+      }
     );
   };
 
   const animateToast = (toastEl) => {
-    if (!toastEl || !motionApi || !motionApi.animate || getMotionMode() === 'off') return;
-    motionApi.animate(
-      toastEl,
-      { opacity: [0, 1], y: [10, 0] },
-      { type: 'spring', stiffness: 380, damping: 26 }
+    if (!toastEl || isMotionDisabled() || typeof toastEl.animate !== 'function') return;
+    toastEl.animate(
+      [
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      {
+        duration: 220,
+        easing: 'cubic-bezier(0.19, 1, 0.22, 1)',
+      }
     );
   };
 
@@ -200,16 +253,27 @@ export async function initAnimations() {
     if (getMotionMode() === 'full') {
       startLenis();
     }
-    setupGsap();
-    bindDynamicInteractions(document);
+    setupHeroEntrance();
+    setupReveals();
+    measureSections();
     updateScrollProgressAndNav();
-    if (ScrollTrigger) {
-      window.setTimeout(() => ScrollTrigger.refresh(), 80);
-    }
   };
 
-  window.addEventListener('scroll', updateScrollProgressAndNav, { passive: true });
-  window.addEventListener('resize', updateScrollProgressAndNav, { passive: true });
+  window.addEventListener('scroll', scheduleScrollWork, { passive: true });
+  window.addEventListener(
+    'resize',
+    () => {
+      measureSections();
+      scheduleScrollWork();
+    },
+    { passive: true }
+  );
+  if (typeof ResizeObserver === 'function') {
+    const bodyRo = new ResizeObserver(() => {
+      measureSections();
+    });
+    bodyRo.observe(document.body);
+  }
 
   refreshAll();
 
@@ -217,10 +281,10 @@ export async function initAnimations() {
     setMotionMode() {
       refreshAll();
     },
-    beforeLangChange() {},
     afterLangChange() {
-      bindDynamicInteractions(document);
-      if (ScrollTrigger) ScrollTrigger.refresh();
+      revealAllImmediately();
+      measureSections();
+      updateScrollProgressAndNav();
     },
     pauseScroll() {
       if (lenis) lenis.stop();
@@ -231,13 +295,13 @@ export async function initAnimations() {
     scrollToTarget(target = 0) {
       if (lenis) {
         if (target === 0 || typeof target === 'number') {
-          lenis.scrollTo(target, { duration: 0.9 });
+          lenis.scrollTo(target, { duration: 0.75 });
         } else {
-          lenis.scrollTo(target, { offset: -82, duration: 0.9 });
+          lenis.scrollTo(target, { offset: -82, duration: 0.75 });
         }
         return;
       }
-      const behavior = getMotionMode() === 'off' ? 'auto' : 'smooth';
+      const behavior = isMotionDisabled() ? 'instant' : 'smooth';
       if (target === 0 || typeof target === 'number') {
         window.scrollTo({ top: target, behavior });
       } else if (typeof target === 'string') {
@@ -247,7 +311,6 @@ export async function initAnimations() {
         target.scrollIntoView({ behavior });
       }
     },
-    bindDynamicInteractions,
     animateModalOpen,
     animateToast,
   };

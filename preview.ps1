@@ -99,6 +99,16 @@ try {
             }
 
             $decodedPath = [System.Uri]::UnescapeDataString($rawTarget)
+            if ($decodedPath -eq '/pasraman-aksara-bali' -or $decodedPath -eq '/pasraman-aksara-bali/') {
+                $redirectHeader = "HTTP/1.1 302 Found`r`n" +
+                                  "Location: https://aryandita.cv/pasraman-aksara-bali/`r`n" +
+                                  "Content-Length: 0`r`n" +
+                                  "Connection: close`r`n`r`n"
+                $redirectBytes = [System.Text.Encoding]::ASCII.GetBytes($redirectHeader)
+                $Stream.Write($redirectBytes, 0, $redirectBytes.Length)
+                $Stream.Flush()
+                continue
+            }
             if ([string]::IsNullOrWhiteSpace($decodedPath) -or $decodedPath -eq '/') {
                 $decodedPath = '/index.html'
             }

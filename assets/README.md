@@ -1,14 +1,15 @@
 # Portfolio Assets (`assets/`)
 
-Folder ini menyimpan foto, potret transparan, audio sapaan, logo aplikasi, tangkapan layar demo, font lokal, pratinjau Open Graph, dan CV PDF untuk `aryandita.cv`.
+Folder ini menyimpan aset publik aktif untuk `aryandita.cv`. File mentah, foto lama, dan scan sertifikat asli disimpan secara lokal di `_local_archive/` (diabaikan Git).
 
 ## Active Assets
-- `spotlight-portrait.png` · Potret formal Front Office transparan (Hero Desk Strip, Modal CV, dan PDF cetak A4).
-- `cutout-bali-adat.png`, `cutout-smk-visit.png`, `cutout-medal.png`, `cutout-casual-kuta.png` · 4 potret transparan perjalanan di Badung & sekolah pada strip **Arya's Desk Notes**.
-- `audio/om-swastyastu.mp3` · Rekaman sapaan suara pria (`Om, Swastyastu.`, Fish Audio **Budi**) untuk tombol audio opsional di **Tentang Saya**.
-- `og-image.png` · Pratinjau Open Graph & Twitter Card (`1200×630`) bergaya **Guest Folio & Stationery**.
-- `CV-I-Gede-Aryandita-Praftian.pdf` · CV Front Office Bahasa Inggris 1-halaman A4 siap unduh 1-klik.
-- `NotoSansBalinese-Regular.ttf` · Font resmi Aksara Bali untuk tirai pembuka dan sampel interaktif Pasraman Aksara Bali.
-- `logo-pasraman.png` & `demo-pasraman-1.png` s.d. `demo-pasraman-4.png` · Logo emas Prada Lontar dan 4 tangkapan layar demo **Pasraman Aksara Bali v1.2.0** (showcase, desktop home, Sanggar Nyurat, mobile PWA).
-- `logo-sitwithme.png` & `demo-sitwithme-1.png` s.d. `demo-sitwithme-5.png` · Logo resmi dan 5 tangkapan layar demo **Sit With Me v0.18.18**.
-- `logo-naura.png` · Ikon avatar **Naura Hoshino V2** (`256×256`).
+- `spotlight-portrait.webp` · Potret formal Front Office (Hero, Modal CV Hospitality, PDF cetak A4, dan OG Card).
+- `icon-192.png` & `icon-512.png` · Ikon PWA (`any maskable`) & Apple Touch Icon (`#f3f1ec` / `#141311` / `#983b20`).
+- `og-registration-slip.png` · Pratinjau Open Graph & Twitter Card (`1200×630`) bergaya **Registration Slip**.
+- `CV-I-Gede-Aryandita-Praftian.pdf` · CV Perhotelan (EN, dengan foto, 1 halaman A4).
+- `CV-I-Gede-Aryandita-Praftian-ATS.pdf` · CV ATS (EN, satu kolom tanpa foto, 1 halaman A4).
+- `CV-I-Gede-Aryandita-Praftian-ID.pdf` · CV Perhotelan (ID, dengan foto, 1 halaman A4).
+- `certificates/` · 9 sertifikat & penghargaan asli `.webp` (`full` maks 1400px + `thumb` ringan): IHG Academy Front Office, LSP DMI Perhotelan & Rincian Nilai, OSP English Olympiad, English Practice Pantai Perancak, Damkar Badung, Juara 1 Cerpen Bulan Bahasa Bali, Antologi Halo Penulis (*Dia Sahabatku*), dan GSMB Nyalanesia.
+- `audio/om-swastyastu.mp3` · Rekaman sapaan suara pria opsional di **Tentang Saya**.
+- `NotoSansBalinese-Regular.ttf` · Font lokal Aksara Bali (di-preload untuk tirai pembuka).
+- `logo-*.webp` & `demo-*.webp` · Logo dan tangkapan layar demo **Pasraman Aksara Bali v1.2.0**, **Sit With Me v0.18.18**, dan **Naura Hoshino V2 v2.3.0**.
