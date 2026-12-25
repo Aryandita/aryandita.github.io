@@ -157,7 +157,7 @@ export const PORTFOLIO_DATA = {
         zoomHint: 'Click screenshot to enlarge',
         writingLabel: 'Writing',
         appLabel: 'Personal App',
-        nauraNote: 'Naura Hoshino V2 (v2.3.0) · Node.js & Discord.js bot, 29 desktop & 11 mobile dashboard pages, 6 themes, and 3D VRM mascot.',
+        nauraNote: 'Naura Hoshino V2 (v2.12.0) · Node.js 24 & discord.js v14 bot, 34-page web dashboard, 2.5D/3D Benua Adisha maps, Naura Wilds RPG, and 3D VRM mascot.',
         closeLightbox: 'Close preview',
       },
       contact: {
@@ -312,7 +312,7 @@ export const PORTFOLIO_DATA = {
         zoomHint: 'Klik gambar untuk memperbesar',
         writingLabel: 'Tulisan',
         appLabel: 'Aplikasi Pribadi',
-        nauraNote: 'Naura Hoshino V2 (v2.3.0) · Bot Node.js & Discord.js, 29 halaman desktop & 11 halaman mobile, 6 tema tampilan, dan maskot 3D VRM.',
+        nauraNote: 'Naura Hoshino V2 (v2.12.0) · Bot Node.js 24 & discord.js v14, dasbor web 34 halaman, peta 2.5D/3D Benua Adisha, RPG Naura Wilds, dan maskot 3D VRM.',
         closeLightbox: 'Tutup pratinjau',
       },
       contact: {
@@ -872,16 +872,16 @@ export const PORTFOLIO_DATA = {
       id: 'naura-v2',
       kind: 'app',
       shortLabel: 'Naura Hoshino V2',
-      year: '2023 – 2026 · v2.3.0',
+      year: '2023 – 2026 · v2.12.0',
       title: 'Naura Hoshino V2',
       logo: './assets/logo-naura.webp',
       summary: {
-        en: 'Version v2.3.0 built with Node.js and Discord.js as a personal Discord community bot. Paired with a multi-page web dashboard spanning 29 desktop pages and 11 mobile pages across 6 display themes, complete with Story Mode, community leaderboards, and an interactive 3D VRM mascot.',
-        id: 'Versi v2.3.0 yang dibangun dengan Node.js dan Discord.js sebagai bot komunitas Discord pribadi. Dilengkapi dasbor web multi-halaman berisi 29 halaman desktop dan 11 halaman mobile dengan 6 tema tampilan, Story Mode, papan peringkat komunitas, serta maskot 3D VRM interaktif.',
+        en: 'Version v2.12.0 built with Node.js >=24 and discord.js v14 (Components V2) on a polyglot database (Supabase PostgreSQL, MongoDB, Redis, SQLite fallback). Features a 34-page Vite/Tailwind web dashboard with 3-pillar themes, the Naura Wilds survival RPG (closed-loop 5-currency economy, P2P auction hub, Kedai Kopitiam Adisha, 32 Achievement V2 tiers, 30-day login calendar), interactive 2.5D & 3D Benua Adisha dioramas across 7 regions, Lavalink v4 audio with Fish Audio AI DJ, and a 3D VRM mascot.',
+        id: 'Versi v2.12.0 yang dibangun dengan Node.js >=24 dan discord.js v14 (Components V2) di atas arsitektur polyglot database (Supabase PostgreSQL, MongoDB, Redis, dan fallback SQLite). Dilengkapi dasbor web 34 halaman (Vite/Tailwind) dengan 3 pilar tema, RPG survival Naura Wilds (ekonomi 5 mata uang tertutup, lelang P2P, Kedai Kopitiam Adisha, 32 tingkat Achievement V2, kalender login 30 hari), diorama 2.5D & 3D Benua Adisha di 7 wilayah, pemutar musik Lavalink v4 dengan AI DJ Fish Audio, serta maskot 3D VRM.',
       },
       facts: {
-        en: ['v2.3.0 · Node.js & Discord.js', '29 Desktop & 11 Mobile Pages', '6 Display Themes', '3D VRM Mascot'],
-        id: ['v2.3.0 · Node.js & Discord.js', '29 Hal. Desktop & 11 Mobile', '6 Tema Tampilan', 'Maskot 3D VRM'],
+        en: ['v2.12.0 · Node.js 24 & discord.js v14', '34-Page Dashboard · 3 Themes', 'Naura Wilds · 5-Currency RPG', '3D Benua Adisha & VRM Mascot'],
+        id: ['v2.12.0 · Node.js 24 & discord.js v14', 'Dasbor 34 Hal. · 3 Pilar Tema', 'Naura Wilds · RPG 5 Mata Uang', 'Benua Adisha 3D & Maskot VRM'],
       },
       links: [
         { label: { en: 'View on GitHub', id: 'Lihat di GitHub' }, url: 'https://github.com/Aryandita/Naura-Hoshino-V2', primary: true },
