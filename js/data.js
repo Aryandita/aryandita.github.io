@@ -157,6 +157,11 @@ export const PORTFOLIO_DATA = {
         zoomHint: 'Click screenshot to enlarge',
         writingLabel: 'Writing',
         appLabel: 'Personal App',
+        gameLabel: 'Roblox Game',
+        tryLiveBtn: 'Try Live Here',
+        backToGalleryBtn: 'Screenshots',
+        openFullscreenBtn: 'Fullscreen',
+        liveHint: 'Live interactive app from aryandita.cv/pasraman-aksara-bali/',
         nauraNote: 'Naura Hoshino V2 (v2.12.0) · Node.js 24 & discord.js v14 bot, 34-page web dashboard, 2.5D/3D Benua Adisha maps, Naura Wilds RPG, and 3D VRM mascot.',
         closeLightbox: 'Close preview',
       },
@@ -312,6 +317,11 @@ export const PORTFOLIO_DATA = {
         zoomHint: 'Klik gambar untuk memperbesar',
         writingLabel: 'Tulisan',
         appLabel: 'Aplikasi Pribadi',
+        gameLabel: 'Game Roblox',
+        tryLiveBtn: 'Coba Langsung',
+        backToGalleryBtn: 'Galeri',
+        openFullscreenBtn: 'Layar Penuh',
+        liveHint: 'Aplikasi web interaktif langsung dari aryandita.cv/pasraman-aksara-bali/',
         nauraNote: 'Naura Hoshino V2 (v2.12.0) · Bot Node.js 24 & discord.js v14, dasbor web 34 halaman, peta 2.5D/3D Benua Adisha, RPG Naura Wilds, dan maskot 3D VRM.',
         closeLightbox: 'Tutup pratinjau',
       },
@@ -749,6 +759,7 @@ export const PORTFOLIO_DATA = {
       title: 'Pasraman Aksara Bali',
       logo: './assets/logo-pasraman.webp',
       demoBg: 'warm',
+      liveUrl: 'https://aryandita.cv/pasraman-aksara-bali/',
       summary: {
         en: 'Published at v1.2.0 (Prada Lontar edition) with Basa Bali Alus copy, built using React, Capacitor (Android/iOS), Electron Windows, and an offline Service Worker PWA. Covers 18 Wreastra, 16 Gantungan, 2 Gempelan, 10 Pangangge, the Sanggar Nyurat Lontar ink canvas (Tingkih, Prada Mas, Arang), 4 Kalangan Pasanggihan modes, guides Bagus Sastra & Sekar Laksmi, 424 passing tests, and an offline Pelog Selisir Rindik synth.',
         id: 'Dirilis pada v1.2.0 (edisi Prada Lontar) bernuansa Basa Bali Alus, dibangun dengan React, Capacitor (Android/iOS), desktop Windows, serta PWA dengan Service Worker offline. Mencakup 18 Wreastra, 16 Gantungan, 2 Gempelan, 10 Pangangge, kanvas Sanggar Nyurat Lontar (Tingkih, Prada Mas, Arang), 4 mode Kalangan Pasanggihan, maskot pemandu Bagus Sastra & Sekar Laksmi, 424 uji otomatis lulus, serta synth Rindik Pelog Selisir offline.',
@@ -758,7 +769,7 @@ export const PORTFOLIO_DATA = {
         id: ['v1.2.0 Prada Lontar', 'Basa Bali Alus · Capacitor', 'PWA Service Worker Offline', 'Bagus Sastra & Sekar Laksmi'],
       },
       links: [
-        { label: { en: 'Live Web App (PWA)', id: 'Buka Web App (PWA)' }, url: 'https://aryandita.cv/pasraman-aksara-bali/', primary: true },
+        { label: { en: 'Open in Browser', id: 'Buka di Browser' }, url: 'https://aryandita.cv/pasraman-aksara-bali/', primary: true },
         { label: { en: 'itch.io', id: 'itch.io' }, url: 'https://aryandita-praftian.itch.io/pasraman-aksara-bali' },
         { label: { en: 'v1.2.0 Release', id: 'Rilis v1.2.0' }, url: 'https://github.com/Aryandita/pasraman-aksara-bali/releases/tag/v1.2.0' },
         { label: { en: 'GitHub', id: 'GitHub' }, url: 'https://github.com/Aryandita/pasraman-aksara-bali' },
@@ -886,6 +897,32 @@ export const PORTFOLIO_DATA = {
       links: [
         { label: { en: 'View on GitHub', id: 'Lihat di GitHub' }, url: 'https://github.com/Aryandita/Naura-Hoshino-V2', primary: true },
       ],
+    },
+    {
+      id: 'lost-archive',
+      kind: 'game',
+      shortLabel: 'The Lost Archive',
+      year: '2026 · Roblox Studio',
+      title: 'The Lost Archive (HRD Shift Malam)',
+      summary: {
+        en: 'Singleplayer 1940s post-WWII analog horror interview game built in Roblox Studio with strict Luau (--!strict). Play as a Night Shift HRD Officer across 7 shifts (23:00–04:00) screening semi-procedural applicants to meet daily quotas while detecting 9 escalating anomaly traits (from CV year mismatches and mutating resumes to Voice Stress Meter spikes, UV Speculum Lamp reflections, doppelgängers, and a Day-7 player-avatar clone) across 4 endings. Features server-authoritative validation, 7 custom Blender 3D desk props, 3 interrogation tones, bilingual ID/EN dialogue, and 26 voiced MP3 lines.',
+        id: 'Game horror wawancara analog berlatar Eropa akhir PD II (1945–1946) yang dibangun di Roblox Studio menggunakan Luau strict (--!strict). Pemain berperan sebagai staf HRD Shift Malam selama 7 hari (23.00–04.00), menyaring pelamar semi-prosedural demi kuota harian sambil mendeteksi 9 trait anomali bertingkat (mulai dari kejanggalan tahun CV dan CV bermutasi hingga jarum Voice Meter, pantulan Speculum Lamp UV, doppelgänger, serta kloningan avatar pemain di Hari 7) dengan 4 ending. Dilengkapi validasi otoritas server penuh, 7 prop meja 3D Blender kustom, 3 nada interogasi, dialog dwibahasa ID/EN, dan 26 rekaman suara MP3.',
+      },
+      facts: {
+        en: ['Roblox Studio · Luau --!strict', '7 Shifts · 9 Anomalies · 4 Endings', '7 Custom Blender 3D Props', 'Bilingual ID/EN · 26 Voiced Lines'],
+        id: ['Roblox Studio · Luau --!strict', '7 Shift · 9 Anomali · 4 Ending', '7 Prop 3D Blender Kustom', 'Dwibahasa ID/EN · 26 Suara MP3'],
+      },
+      demos: [
+        {
+          src: './assets/demo-lost-archive-1.webp',
+          label: { en: '1940s HRD Desk Props (Blender 3D)', id: 'Prop Meja HRD 1940-an (Blender 3D)' },
+          caption: {
+            en: 'Seven custom Blender 3D hero props: Hanging Lamp, Rotary Phone, Voice Stress Meter (dB), Speculum UV Lamp, Accept/Reject Stamps, and Containment Switch.',
+            id: 'Tujuh prop meja 3D buatan Blender: Lampu Gantung, Telepon Putar, Voice Stress Meter (dB), Speculum Lamp UV, Stempel Terima/Tolak, dan Sakelar Containment.',
+          },
+        },
+      ],
+      link: '',
     },
     {
       id: 'lucian-trilogy',

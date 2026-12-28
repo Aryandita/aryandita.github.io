@@ -103,7 +103,8 @@ class PortfolioApp {
     this.i18n = new I18nManager();
     this.activeHobbyId = 'pasraman';
     this.activeCvMode = 'hospitality';
-    this.demoIndexMap = { sitwithme: 0, pasraman: 0 };
+    this.demoIndexMap = { sitwithme: 0, pasraman: 0, 'lost-archive': 0 };
+    this.liveAppActive = false;
     this.omAudio = null;
     this.lastFocusedTrigger = null;
     this.animations = null;
@@ -130,7 +131,17 @@ class PortfolioApp {
     this.updateLangIndicators();
     this.updateMotionIndicator();
     this.updateWhatsAppLinks();
-    this.renderAll();
+    const isHydratedEn =
+      this.i18n.getLang() === 'en' &&
+      document.querySelectorAll('#certificates-grid .cert-card').length > 0;
+    if (isHydratedEn) {
+      this.bindCertificateCards();
+      this.renderHobbies();
+      this.renderCvContent();
+      this.updateFooterYear();
+    } else {
+      this.renderAll();
+    }
 
     this.i18n.onChange(() => {
       this.updateLangIndicators();
@@ -486,7 +497,15 @@ class PortfolioApp {
       })
       .join('');
 
+    this.bindCertificateCards();
+  }
+
+  bindCertificateCards() {
+    const grid = document.getElementById('certificates-grid');
+    if (!grid) return;
     grid.querySelectorAll('.cert-card').forEach((btn) => {
+      if (btn.dataset.certBound === '1') return;
+      btn.dataset.certBound = '1';
       btn.addEventListener('click', () => {
         this.openLightbox(
           btn.getAttribute('data-cert-full'),
@@ -500,7 +519,10 @@ class PortfolioApp {
   initIntroCurtain() {
     const curtain = document.getElementById('intro-curtain');
     if (!curtain) return;
-    if (curtain.hasAttribute('hidden')) return;
+    if (curtain.hasAttribute('hidden') && !document.documentElement.classList.contains('has-intro')) {
+      return;
+    }
+    curtain.removeAttribute('hidden');
 
     let dismissed = false;
     let autoTimer = null;
@@ -518,12 +540,13 @@ class PortfolioApp {
       window.setTimeout(() => {
         curtain.setAttribute('hidden', '');
         curtain.classList.remove('is-leaving');
-      }, 360);
+        document.documentElement.classList.remove('has-intro');
+      }, 260);
     };
 
     curtain.addEventListener('click', dismiss, { once: true });
     document.addEventListener('keydown', onKeyDown);
-    autoTimer = window.setTimeout(dismiss, 1150);
+    autoTimer = window.setTimeout(dismiss, 650);
   }
 
   bindDeskAudio() {
@@ -637,6 +660,7 @@ class PortfolioApp {
         const nextId = btn.getAttribute('data-hobby-tab');
         if (!nextId || nextId === this.activeHobbyId) return;
         this.activeHobbyId = nextId;
+        this.liveAppActive = false;
         this.renderHobbies(true);
       });
     });
@@ -646,9 +670,12 @@ class PortfolioApp {
       if (refreshed) refreshed.focus();
     }
 
-    const kindLabel = current.kind === 'writing'
-      ? this.i18n.t('hobbies.writingLabel')
-      : this.i18n.t('hobbies.appLabel');
+    const kindLabel =
+      current.kind === 'writing'
+        ? this.i18n.t('hobbies.writingLabel')
+        : current.kind === 'game'
+          ? this.i18n.t('hobbies.gameLabel')
+          : this.i18n.t('hobbies.appLabel');
 
     const identityHtml = current.logo
       ? `<div class="hobby-identity">
@@ -696,33 +723,65 @@ class PortfolioApp {
       const demo = current.demos[idx];
       const demoSrc = this.i18n.pick(demo.src);
       const warmClass = current.demoBg === 'warm' ? 'is-warm' : '';
-      rightColumnHtml = `
-        <div class="demo-gallery" aria-label="${escapeHtml(this.i18n.t('hobbies.demoLabel'))}">
-          <div class="demo-gallery-label">${escapeHtml(this.i18n.t('hobbies.demoLabel'))}</div>
-          <button type="button" class="demo-stage-btn ${warmClass}" id="demo-zoom-btn" data-zoom-src="${escapeHtml(demoSrc)}" data-zoom-cap="${escapeHtml(this.i18n.pick(demo.caption))}">
-            <img src="${escapeHtml(demoSrc)}" alt="${escapeHtml(current.title)}: ${escapeHtml(this.i18n.pick(demo.label))}" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
-          </button>
-          <div class="demo-bar">
-            <p class="demo-caption"><strong>${idx + 1}/${current.demos.length} · ${escapeHtml(this.i18n.pick(demo.label))}:</strong> ${escapeHtml(this.i18n.pick(demo.caption))}</p>
-            <div class="demo-nav">
-              <button type="button" id="demo-prev">${escapeHtml(this.i18n.t('hobbies.prevBtn'))}</button>
-              <button type="button" id="demo-next">${escapeHtml(this.i18n.t('hobbies.nextBtn'))}</button>
+      const hasMultiDemos = current.demos.length > 1;
+      const isLive = Boolean(current.liveUrl && this.liveAppActive);
+      const liveToggleHtml = current.liveUrl
+        ? `<button type="button" id="demo-live-toggle" class="demo-live-btn" aria-pressed="${isLive ? 'true' : 'false'}">${isLive ? `← ${escapeHtml(this.i18n.t('hobbies.backToGalleryBtn'))}` : `▶ ${escapeHtml(this.i18n.t('hobbies.tryLiveBtn'))}`}</button>`
+        : '';
+
+      if (isLive) {
+        rightColumnHtml = `
+          <div class="demo-gallery" aria-label="${escapeHtml(this.i18n.t('hobbies.demoLabel'))}">
+            <div class="demo-gallery-head">
+              <div class="demo-gallery-label">${escapeHtml(this.i18n.t('hobbies.demoLabel'))}</div>
+              ${liveToggleHtml}
+            </div>
+            <div class="demo-live-shell">
+              <iframe
+                class="demo-live-frame"
+                src="${escapeHtml(current.liveUrl)}"
+                title="${escapeHtml(current.title)} — ${escapeHtml(this.i18n.t('hobbies.demoLabel'))}"
+                allow="autoplay"
+              ></iframe>
+              <div class="demo-live-bar">
+                <span>${escapeHtml(this.i18n.t('hobbies.liveHint'))}</span>
+                <a href="${escapeHtml(current.liveUrl)}" target="_blank" rel="noopener noreferrer" class="demo-live-ext">${escapeHtml(this.i18n.t('hobbies.openFullscreenBtn'))} ↗</a>
+              </div>
             </div>
           </div>
-          <div class="demo-thumbs" style="--thumb-cols:${current.demos.length}" role="group" aria-label="${escapeHtml(this.i18n.t('aria.demoThumbs'))}">
-            ${current.demos
-              .map(
-                (d, i) => `
-                <button type="button" class="demo-thumb ${warmClass} ${i === idx ? 'is-active' : ''}" data-demo-idx="${i}" aria-label="${escapeHtml(this.i18n.pick(d.label))}">
-                  <img src="${escapeHtml(this.i18n.pick(d.src))}" alt="" loading="lazy" decoding="async">
-                </button>
-              `
-              )
-              .join('')}
+        `;
+      } else {
+        rightColumnHtml = `
+          <div class="demo-gallery" aria-label="${escapeHtml(this.i18n.t('hobbies.demoLabel'))}">
+            <div class="demo-gallery-head">
+              <div class="demo-gallery-label">${escapeHtml(this.i18n.t('hobbies.demoLabel'))}</div>
+              ${liveToggleHtml}
+            </div>
+            <button type="button" class="demo-stage-btn ${warmClass}" id="demo-zoom-btn" data-zoom-src="${escapeHtml(demoSrc)}" data-zoom-cap="${escapeHtml(this.i18n.pick(demo.caption))}">
+              <img src="${escapeHtml(demoSrc)}" alt="${escapeHtml(current.title)}: ${escapeHtml(this.i18n.pick(demo.label))}" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
+            </button>
+            <div class="demo-bar">
+              <p class="demo-caption"><strong>${hasMultiDemos ? `${idx + 1}/${current.demos.length} · ` : ''}${escapeHtml(this.i18n.pick(demo.label))}:</strong> ${escapeHtml(this.i18n.pick(demo.caption))}</p>
+              ${hasMultiDemos ? `<div class="demo-nav">
+                <button type="button" id="demo-prev">${escapeHtml(this.i18n.t('hobbies.prevBtn'))}</button>
+                <button type="button" id="demo-next">${escapeHtml(this.i18n.t('hobbies.nextBtn'))}</button>
+              </div>` : ''}
+            </div>
+            ${hasMultiDemos ? `<div class="demo-thumbs" style="--thumb-cols:${current.demos.length}" role="group" aria-label="${escapeHtml(this.i18n.t('aria.demoThumbs'))}">
+              ${current.demos
+                .map(
+                  (d, i) => `
+                  <button type="button" class="demo-thumb ${warmClass} ${i === idx ? 'is-active' : ''}" data-demo-idx="${i}" aria-label="${escapeHtml(this.i18n.pick(d.label))}">
+                    <img src="${escapeHtml(this.i18n.pick(d.src))}" alt="" loading="lazy" decoding="async">
+                  </button>
+                `
+                )
+                .join('')}
+            </div>` : ''}
+            <div class="demo-zoom-hint">${escapeHtml(this.i18n.t('hobbies.zoomHint'))}</div>
           </div>
-          <div class="demo-zoom-hint">${escapeHtml(this.i18n.t('hobbies.zoomHint'))}</div>
-        </div>
-      `;
+        `;
+      }
     } else if (current.logo && current.id === 'naura-v2') {
       rightColumnHtml = `
         <div class="logo-showcase-card">
@@ -774,6 +833,16 @@ class PortfolioApp {
     panelEl.querySelectorAll('[data-freq]').forEach((btn) => {
       btn.addEventListener('click', () => playRindikNote(Number(btn.getAttribute('data-freq'))));
     });
+
+    const liveToggleBtn = panelEl.querySelector('#demo-live-toggle');
+    if (liveToggleBtn && current.liveUrl) {
+      liveToggleBtn.addEventListener('click', () => {
+        this.liveAppActive = !this.liveAppActive;
+        this.renderHobbies(false);
+        const restored = panelEl.querySelector('#demo-live-toggle');
+        if (restored) restored.focus();
+      });
+    }
 
     const updateDemoSlide = (nextIdx) => {
       if (!current.demos || !current.demos.length) return;

@@ -137,6 +137,7 @@ async function main() {
     const consoleErrors = [];
     const pageErrors = [];
     const bannedCdnRequests = [];
+    const lenisCssRequests = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
@@ -145,12 +146,14 @@ async function main() {
       if (/gsap|ScrollTrigger|SplitText|cdn\.jsdelivr\.net\/npm\/motion/i.test(req.url())) {
         bannedCdnRequests.push(req.url());
       }
+      if (/lenis\.css/i.test(req.url())) {
+        lenisCssRequests.push(req.url());
+      }
     });
 
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-    await page.evaluate(() => document.fonts.ready);
 
-    // Preloader check (pre-paint curtain)
+    // Preloader check (pre-paint curtain — checked immediately before async fonts settle)
     const curtainVisible = await page.locator('#intro-curtain').isVisible();
     check(curtainVisible, 'Desktop preloader visible immediately via pre-paint script');
     if (curtainVisible) {
@@ -163,6 +166,26 @@ async function main() {
       await page.locator('#intro-curtain').click({ timeout: 2000 }).catch(() => {});
       await page.locator('#intro-curtain').waitFor({ state: 'hidden', timeout: 3000 });
     }
+    await page.evaluate(() => document.fonts.ready);
+
+    // Performance & head hygiene checks (no document.write, hero preload, no ttf preload, <=1 render-blocking CSS)
+    const htmlSource = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
+    check(!/document\.write\s*\(/i.test(htmlSource), 'index.html contains no document.write()');
+    const headChecks = await page.evaluate(() => {
+      const heroPreload = document.querySelector('link[rel="preload"][as="image"][href="./assets/spotlight-portrait.webp"][fetchpriority="high"]');
+      const ttfPreload = document.querySelector('link[rel="preload"][href*="NotoSansBalinese"]');
+      const blocking = performance.getEntriesByType('resource')
+        .filter((r) => r.renderBlockingStatus === 'blocking')
+        .map((r) => r.name);
+      return {
+        hasHeroPreload: Boolean(heroPreload),
+        hasTtfPreload: Boolean(ttfPreload),
+        blockingCount: blocking.length,
+        blocking,
+      };
+    });
+    check(headChecks.hasHeroPreload && !headChecks.hasTtfPreload, `Hero WebP preloaded with fetchpriority=high and Balinese TTF not preloaded (${JSON.stringify(headChecks)})`);
+    check(headChecks.blockingCount === 1 && /css\/styles\.css/.test(headChecks.blocking[0] || ''), `Exactly 1 render-blocking stylesheet (local css/styles.css): ${JSON.stringify(headChecks.blocking)}`);
     await page.waitForLoadState('networkidle');
     check(!(await page.locator('#intro-curtain').isVisible()), 'Desktop preloader dismissed cleanly');
 
@@ -185,9 +208,10 @@ async function main() {
     });
     check(headerGap.ok, `Desktop 1440px header spacing clean (${JSON.stringify(headerGap)})`);
 
-    // Hero full name check
+    // Hero name check ("I Gede" prefix intentionally removed for international clarity)
     const heroName = (await page.locator('.hero-name').innerText()).replace(/\s+/g, ' ').trim().toUpperCase();
-    check(heroName.includes('I GEDE') && heroName.includes('ARYANDITA') && heroName.includes('PRAFTIAN'), `Hero H1 includes full name (got "${heroName}")`);
+    check(heroName === 'ARYANDITA PRAFTIAN' && !heroName.includes('I GEDE'), `Hero H1 displays "ARYANDITA PRAFTIAN" cleanly without prefix (got "${heroName}")`);
+    await page.screenshot({ path: path.join(SCRATCH, 'hero-no-prefix-desktop.png') });
 
     // Default hobby tab matches first tab
     const firstTabId = await page.locator('#hobby-tabs .hobby-tab').first().getAttribute('data-hobby-tab');
@@ -363,17 +387,59 @@ async function main() {
       const links = Array.from(document.querySelectorAll('#hobby-panel .hobby-links-row a'));
       const firstTop = links[0]?.getBoundingClientRect().top ?? 0;
       const singleRow = links.length === 4 && links.every((a) => Math.abs(a.getBoundingClientRect().top - firstTop) <= 2);
+      const tabs = Array.from(document.querySelectorAll('#hobby-tabs .hobby-tab'));
+      const tabFirstTop = tabs[0]?.getBoundingClientRect().top ?? 0;
+      const tabsSingleRow = tabs.length === 6 && tabs.every((t) => Math.abs(t.getBoundingClientRect().top - tabFirstTop) <= 2);
       const label = document.querySelector('#hobby-panel .demo-gallery-label')?.textContent?.trim() || '';
       const imgSrc = document.querySelector('#hobby-panel #demo-zoom-btn img')?.getAttribute('src') || '';
       const hasIdText = /Pratinjau Aplikasi/i.test(document.querySelector('#hobby-panel')?.innerText || '');
-      return { singleRow, count: links.length, label, imgSrc, hasIdText, tops: links.map((a) => Math.round(a.getBoundingClientRect().top)) };
+      return { singleRow, tabsSingleRow, tabCount: tabs.length, count: links.length, label, imgSrc, hasIdText, tops: links.map((a) => Math.round(a.getBoundingClientRect().top)) };
     });
+    check(pasramanEn.tabsSingleRow, `All 6 hobby tabs align in 1 row on Desktop (${JSON.stringify({ tabsSingleRow: pasramanEn.tabsSingleRow, tabCount: pasramanEn.tabCount })})`);
     check(pasramanEn.singleRow, `Pasraman EN 4 action buttons align in 1 row (${JSON.stringify(pasramanEn)})`);
     check(
       pasramanEn.label.toUpperCase() === 'APP PREVIEW' && pasramanEn.imgSrc.includes('demo-pasraman-1-en.webp') && !pasramanEn.hasIdText,
       `Pasraman EN gallery uses "App Preview" label & EN image (${JSON.stringify(pasramanEn)})`
     );
     await page.locator('#hobbies').screenshot({ path: path.join(SCRATCH, 'hobbies-pasraman-en-finish.png') });
+
+    // Interactive Pasraman Live Browser Embed toggle test
+    await page.locator('#demo-live-toggle').click();
+    await page.waitForTimeout(350);
+    const liveFrameSrc = await page.locator('#hobby-panel iframe.demo-live-frame').getAttribute('src');
+    check(liveFrameSrc === 'https://aryandita.cv/pasraman-aksara-bali/', `Pasraman "Try Live Here" mounts interactive browser iframe (${liveFrameSrc})`);
+    await page.locator('#hobby-panel iframe.demo-live-frame').evaluate((f) => new Promise((r) => {
+      if (f.contentDocument?.readyState === 'complete') r();
+      f.addEventListener('load', r, { once: true });
+      setTimeout(r, 4500);
+    })).catch(() => {});
+    await page.waitForTimeout(1200);
+    await page.locator('#hobbies').screenshot({ path: path.join(SCRATCH, 'hobbies-pasraman-live-embed.png') });
+    await page.locator('#demo-live-toggle').click();
+    await page.waitForTimeout(150);
+    check((await page.locator('#hobby-panel iframe.demo-live-frame').count()) === 0, 'Toggling back unmounts live iframe cleanly');
+
+    // New Roblox Game tab: The Lost Archive (single screenshot -> no prev/next buttons, crisp WebP)
+    await page.locator('[data-hobby-tab="lost-archive"]').click();
+    await page.waitForTimeout(250);
+    const lostArchiveStats = await page.evaluate(async () => {
+      const title = document.querySelector('#hobby-panel .hobby-title')?.textContent?.trim() || '';
+      const img = document.querySelector('#hobby-panel #demo-zoom-btn img');
+      if (img) { img.loading = 'eager'; if (!img.complete) await new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); setTimeout(r, 4000); }); }
+      return {
+        title,
+        src: img?.getAttribute('src') || '',
+        naturalWidth: img?.naturalWidth || 0,
+        hasPrevNext: Boolean(document.querySelector('#demo-prev') || document.querySelector('#demo-next')),
+      };
+    });
+    check(
+      lostArchiveStats.title.includes('The Lost Archive') && lostArchiveStats.naturalWidth > 0 && !lostArchiveStats.hasPrevNext,
+      `The Lost Archive Roblox tab renders cleanly with Blender 3D props (${JSON.stringify(lostArchiveStats)})`
+    );
+    await page.locator('#hobbies').screenshot({ path: path.join(SCRATCH, 'hobbies-lost-archive.png') });
+    await page.locator('[data-hobby-tab="pasraman"]').click();
+    await page.waitForTimeout(150);
     check((await waitAllImages(page)).length === 0, 'Desktop Light zero broken images');
 
     // Toggle to ID mode and verify translations + PDF sync + ID CV modal topbar single row
@@ -493,7 +559,35 @@ async function main() {
     await page.locator('#certificates').screenshot({ path: path.join(SCRATCH, 'certificates-candi-dark.png') });
     await page.evaluate(() => { const h = document.querySelector('.site-header'); if (h) h.style.visibility = ''; });
 
+    check(lenisCssRequests.length === 0, `Zero external lenis.css network requests`);
     check(bannedCdnRequests.length === 0, `Zero GSAP/ScrollTrigger/SplitText/Motion CDN requests`);
+
+    // Repeated interaction hygiene check (6x lang toggle, 5x hobby tab cycle, 4x CV & Lightbox modal open/close)
+    const nodesBefore = await page.evaluate(() => document.getElementsByTagName('*').length);
+    for (let i = 0; i < 6; i++) {
+      await page.locator('#lang-toggle').click();
+      await page.waitForTimeout(140);
+    }
+    const hobbyIds = ['sitwithme', 'naura-v2', 'lost-archive', 'lucian-trilogy', 'journey-anthology', 'pasraman'];
+    for (const hid of hobbyIds) {
+      await page.locator(`[data-hobby-tab="${hid}"]`).click();
+      await page.waitForTimeout(80);
+    }
+    for (let i = 0; i < 4; i++) {
+      await page.locator('#header-cv-btn').click();
+      await page.waitForTimeout(80);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(80);
+    }
+    for (let i = 0; i < 4; i++) {
+      await page.locator('#certificates-grid .cert-card').first().click();
+      await page.waitForTimeout(80);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(80);
+    }
+    const nodesAfter = await page.evaluate(() => document.getElementsByTagName('*').length);
+    check(Math.abs(nodesAfter - nodesBefore) <= 10, `DOM node count stable after repeated cycles (${nodesBefore} -> ${nodesAfter})`);
+
     check(consoleErrors.length === 0, `Desktop 0 console errors (got ${consoleErrors.join(' | ')})`);
     check(pageErrors.length === 0, `Desktop 0 page errors (got ${pageErrors.join(' | ')})`);
     await context.close();
@@ -530,13 +624,36 @@ async function main() {
       const firstTop = tabs[0]?.getBoundingClientRect().top ?? 0;
       const singleRow = tabs.every((t) => Math.abs(t.getBoundingClientRect().top - firstTop) <= 4);
       const scrollAuto = tabStrip ? getComputedStyle(tabStrip).overflowX === 'auto' : false;
-      return { noHorizOverflow, singleRow, scrollAuto };
+      const headerItems = Array.from(document.querySelectorAll('.header-inner .brand-link, .header-actions > button')).filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      const hCenter = headerItems[0] ? headerItems[0].getBoundingClientRect().top + headerItems[0].getBoundingClientRect().height / 2 : 0;
+      const headerSingleRow = headerItems.every((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.abs(r.top + r.height / 2 - hCenter) <= 6 && r.right <= window.innerWidth + 1;
+      });
+      const smallTargets = Array.from(document.querySelectorAll('a, button')).filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44);
+      }).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { id: el.id || el.className, w: Math.round(r.width), h: Math.round(r.height) };
+      });
+      return { noHorizOverflow, singleRow, scrollAuto, headerSingleRow, smallCount: smallTargets.length, smallTargets };
     });
     check(
-      mobileStats.noHorizOverflow && mobileStats.singleRow && mobileStats.scrollAuto,
-      `Mobile 375px layout clean & single-row scrollable hobby tabs (${JSON.stringify(mobileStats)})`
+      mobileStats.noHorizOverflow && mobileStats.singleRow && mobileStats.scrollAuto && mobileStats.headerSingleRow,
+      `Mobile 375px layout clean, 1-row header & scrollable hobby tabs (${JSON.stringify({ noHorizOverflow: mobileStats.noHorizOverflow, singleRow: mobileStats.singleRow, scrollAuto: mobileStats.scrollAuto, headerSingleRow: mobileStats.headerSingleRow })})`
+    );
+    check(
+      mobileStats.smallCount === 0,
+      `Mobile 375px zero interactive tap targets < 44px (got ${mobileStats.smallCount}: ${JSON.stringify(mobileStats.smallTargets)})`
     );
     await mPage.screenshot({ path: path.join(SCRATCH, 'mobile-375-hero.png') });
+    await mPage.locator('#hobbies').scrollIntoViewIfNeeded();
+    await mPage.waitForTimeout(350);
+    await mPage.screenshot({ path: path.join(SCRATCH, 'mobile-375-after-hours.png') });
     await mCtx.close();
   } finally {
     await browser.close();

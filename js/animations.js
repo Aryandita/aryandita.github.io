@@ -202,6 +202,21 @@ export async function initAnimations() {
     const offset = isGentle ? 6 : 10;
     document.querySelectorAll('.hero-stagger').forEach((el, idx) => {
       if (typeof el.animate !== 'function') return;
+      const isLcpCandidate = el.matches('h1.hero-name, .strip-photo');
+      if (isLcpCandidate) {
+        el.animate(
+          [
+            { transform: 'translateY(6px)' },
+            { transform: 'translateY(0)' },
+          ],
+          {
+            duration: 220,
+            easing: 'ease-out',
+            fill: 'backwards',
+          }
+        );
+        return;
+      }
       el.animate(
         [
           { opacity: 0, transform: `translateY(${offset}px)` },

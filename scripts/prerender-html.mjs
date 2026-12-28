@@ -202,7 +202,10 @@ function buildStaticEnSections() {
         ${
           demo
             ? `<div class="demo-gallery" aria-label="${esc(ui.hobbies.demoLabel)}">
-                <div class="demo-gallery-label">${esc(ui.hobbies.demoLabel)}</div>
+                <div class="demo-gallery-head">
+                  <div class="demo-gallery-label">${esc(ui.hobbies.demoLabel)}</div>
+                  ${defaultHobby.liveUrl ? `<button type="button" id="demo-live-toggle" class="demo-live-btn" aria-pressed="false">▶ ${esc(ui.hobbies.tryLiveBtn)}</button>` : ''}
+                </div>
                 <button type="button" class="demo-stage-btn ${defaultHobby.demoBg === 'warm' ? 'is-warm' : ''}" id="demo-zoom-btn" data-zoom-src="${esc(demoSrc)}" data-zoom-cap="${esc(demo.caption.en)}">
                   <img src="${esc(demoSrc)}" alt="${esc(defaultHobby.title)}: ${esc(demo.label.en)}" class="hobby-preview-thumb" width="640" height="360" loading="lazy" decoding="async">
                 </button>
