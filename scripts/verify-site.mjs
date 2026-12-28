@@ -337,6 +337,10 @@ async function main() {
 
     // Open portrait IHG Academy certificate in reused #lightbox-modal
     await page.locator('#certificates-grid .cert-card').first().click();
+    await page.waitForFunction(() => {
+      const img = document.querySelector('#lightbox-img');
+      return Boolean(img && img.complete && img.naturalWidth > 0 && img.classList.contains('is-loaded'));
+    }, { timeout: 5000 });
     await page.waitForTimeout(260);
     check(await page.locator('#lightbox-modal[open]').isVisible(), 'IHG Academy cert click opens #lightbox-modal');
     const lbFit = await page.evaluate(() => {
@@ -403,18 +407,24 @@ async function main() {
     );
     await page.locator('#hobbies').screenshot({ path: path.join(SCRATCH, 'hobbies-pasraman-en-finish.png') });
 
-    // Interactive Pasraman Live Browser Embed toggle test
+    // Interactive Pasraman Live Browser Embed (?embed=1) + Theater toggle test
     await page.locator('#demo-live-toggle').click();
     await page.waitForTimeout(350);
     const liveFrameSrc = await page.locator('#hobby-panel iframe.demo-live-frame').getAttribute('src');
-    check(liveFrameSrc === 'https://aryandita.cv/pasraman-aksara-bali/', `Pasraman "Try Live Here" mounts interactive browser iframe (${liveFrameSrc})`);
+    check(liveFrameSrc === 'https://aryandita.cv/pasraman-aksara-bali/?embed=1', `Pasraman "Try Live Here" mounts interactive ?embed=1 iframe (${liveFrameSrc})`);
+    await page.locator('#demo-theater-toggle').click();
+    await page.waitForTimeout(250);
+    const isTheaterOn = await page.locator('#hobby-panel .hobby-panel-grid.is-theater').isVisible();
+    check(isTheaterOn, 'Theater toggle expands Pasraman live embed to full panel width');
     await page.locator('#hobby-panel iframe.demo-live-frame').evaluate((f) => new Promise((r) => {
       if (f.contentDocument?.readyState === 'complete') r();
       f.addEventListener('load', r, { once: true });
       setTimeout(r, 4500);
     })).catch(() => {});
     await page.waitForTimeout(1200);
-    await page.locator('#hobbies').screenshot({ path: path.join(SCRATCH, 'hobbies-pasraman-live-embed.png') });
+    await page.locator('#hobbies').screenshot({ path: path.join(SCRATCH, 'hobbies-pasraman-theater.png') });
+    await page.locator('#demo-theater-toggle').click();
+    await page.waitForTimeout(150);
     await page.locator('#demo-live-toggle').click();
     await page.waitForTimeout(150);
     check((await page.locator('#hobby-panel iframe.demo-live-frame').count()) === 0, 'Toggling back unmounts live iframe cleanly');

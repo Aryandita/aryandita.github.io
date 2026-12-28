@@ -1455,6 +1455,10 @@ html.has-intro #intro-curtain {
   align-items: start;
 }
 
+.hobby-panel-grid.is-theater {
+  grid-template-columns: 1fr;
+}
+
 .hobby-identity {
   display: flex;
   align-items: center;
@@ -1575,6 +1579,13 @@ html.has-intro #intro-curtain {
   flex-wrap: wrap;
 }
 
+.demo-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  flex-wrap: wrap;
+}
+
 .demo-gallery-label {
   font-family: var(--mono);
   font-size: 0.66rem;
@@ -1620,6 +1631,10 @@ html.has-intro #intro-curtain {
   border: 0;
   display: block;
   background: #2b1810;
+}
+
+.hobby-panel-grid.is-theater .demo-live-frame {
+  height: clamp(540px, 72vh, 720px);
 }
 
 .demo-live-bar {

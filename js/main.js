@@ -105,6 +105,7 @@ class PortfolioApp {
     this.activeCvMode = 'hospitality';
     this.demoIndexMap = { sitwithme: 0, pasraman: 0, 'lost-archive': 0 };
     this.liveAppActive = false;
+    this.liveTheaterMode = false;
     this.omAudio = null;
     this.lastFocusedTrigger = null;
     this.animations = null;
@@ -661,6 +662,7 @@ class PortfolioApp {
         if (!nextId || nextId === this.activeHobbyId) return;
         this.activeHobbyId = nextId;
         this.liveAppActive = false;
+        this.liveTheaterMode = false;
         this.renderHobbies(true);
       });
     });
@@ -725,8 +727,12 @@ class PortfolioApp {
       const warmClass = current.demoBg === 'warm' ? 'is-warm' : '';
       const hasMultiDemos = current.demos.length > 1;
       const isLive = Boolean(current.liveUrl && this.liveAppActive);
+      const isTheater = Boolean(isLive && this.liveTheaterMode);
       const liveToggleHtml = current.liveUrl
         ? `<button type="button" id="demo-live-toggle" class="demo-live-btn" aria-pressed="${isLive ? 'true' : 'false'}">${isLive ? `← ${escapeHtml(this.i18n.t('hobbies.backToGalleryBtn'))}` : `▶ ${escapeHtml(this.i18n.t('hobbies.tryLiveBtn'))}`}</button>`
+        : '';
+      const theaterToggleHtml = isLive
+        ? `<button type="button" id="demo-theater-toggle" class="demo-live-btn" aria-pressed="${isTheater ? 'true' : 'false'}">${isTheater ? `⤡ ${escapeHtml(this.i18n.t('hobbies.theaterCollapseBtn'))}` : `⤢ ${escapeHtml(this.i18n.t('hobbies.theaterExpandBtn'))}`}</button>`
         : '';
 
       if (isLive) {
@@ -734,7 +740,7 @@ class PortfolioApp {
           <div class="demo-gallery" aria-label="${escapeHtml(this.i18n.t('hobbies.demoLabel'))}">
             <div class="demo-gallery-head">
               <div class="demo-gallery-label">${escapeHtml(this.i18n.t('hobbies.demoLabel'))}</div>
-              ${liveToggleHtml}
+              <div class="demo-head-actions">${theaterToggleHtml}${liveToggleHtml}</div>
             </div>
             <div class="demo-live-shell">
               <iframe
@@ -745,7 +751,7 @@ class PortfolioApp {
               ></iframe>
               <div class="demo-live-bar">
                 <span>${escapeHtml(this.i18n.t('hobbies.liveHint'))}</span>
-                <a href="${escapeHtml(current.liveUrl)}" target="_blank" rel="noopener noreferrer" class="demo-live-ext">${escapeHtml(this.i18n.t('hobbies.openFullscreenBtn'))} ↗</a>
+                <a href="${escapeHtml(current.liveUrl.replace(/[?&]embed=1$/, ''))}" target="_blank" rel="noopener noreferrer" class="demo-live-ext">${escapeHtml(this.i18n.t('hobbies.openFullscreenBtn'))} ↗</a>
               </div>
             </div>
           </div>
@@ -807,8 +813,9 @@ class PortfolioApp {
       `;
     }
 
+    const theaterClass = current.liveUrl && this.liveAppActive && this.liveTheaterMode ? 'is-theater' : '';
     panelEl.innerHTML = `
-      <div class="hobby-panel-grid">
+      <div class="hobby-panel-grid ${theaterClass}">
         <div>
           ${identityHtml}
           <p class="hobby-summary">${escapeHtml(this.i18n.pick(current.summary))}</p>
@@ -838,8 +845,19 @@ class PortfolioApp {
     if (liveToggleBtn && current.liveUrl) {
       liveToggleBtn.addEventListener('click', () => {
         this.liveAppActive = !this.liveAppActive;
+        if (!this.liveAppActive) this.liveTheaterMode = false;
         this.renderHobbies(false);
         const restored = panelEl.querySelector('#demo-live-toggle');
+        if (restored) restored.focus();
+      });
+    }
+
+    const theaterToggleBtn = panelEl.querySelector('#demo-theater-toggle');
+    if (theaterToggleBtn && current.liveUrl) {
+      theaterToggleBtn.addEventListener('click', () => {
+        this.liveTheaterMode = !this.liveTheaterMode;
+        this.renderHobbies(false);
+        const restored = panelEl.querySelector('#demo-theater-toggle');
         if (restored) restored.focus();
       });
     }
